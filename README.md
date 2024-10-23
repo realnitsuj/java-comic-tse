@@ -4,4 +4,5 @@
 
 ## Contributors
 
-- Justin Bossard
+- Justin BOSSARD
+- Mohammad ALSAYYED AHMAD
