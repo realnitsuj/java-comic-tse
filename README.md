@@ -5,3 +5,4 @@
 ## Contributors
 
 - Justin Bossard
+- Salma SAJRA
