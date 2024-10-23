@@ -4,5 +4,7 @@
 
 ## Contributors
 
-- Justin Bossard
-- Salma SAJRA
+- Justin BOSSARD
+- Mohammad ALSAYYED AHMAD
+-SAJRA Salma
+>>>>>>> origin/main
