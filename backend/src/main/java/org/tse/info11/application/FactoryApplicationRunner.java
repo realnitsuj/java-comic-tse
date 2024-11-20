@@ -24,14 +24,14 @@ public class FactoryApplicationRunner implements ApplicationRunner {
 
         for (int i = 0; i < 100; i++) {
             Comic comicToCreate = new Comic();
-            comicToCreate.setTitle(faker.book().title());  // Titre aléatoire
-            comicToCreate.setDescription(faker.lorem().paragraph());  // Description aléatoire
-            comicToCreate.setIsbn(faker.code().isbn13());  // ISBN aléatoire
-            comicToCreate.setCoverImage(faker.internet().image());  // URL d'image aléatoire
+            comicToCreate.setTitle(faker.book().title());
+            comicToCreate.setDescription(faker.lorem().paragraph());
+            comicToCreate.setIsbn(faker.code().isbn13());
+            comicToCreate.setCoverImage(faker.internet().image());
 
             int year = faker.number().numberBetween(2000, 2024);
             int month = faker.number().numberBetween(1, 12);
-            int day = faker.number().numberBetween(1, 28);  // Pour éviter des dates invalides
+            int day = faker.number().numberBetween(1, 28);
             Date randomDate = customDateFormat.parse(year + "-" + (month < 10 ? "0" + month : month) + "-" + (day < 10 ? "0" + day : day));
             comicToCreate.setPublishDate(randomDate);
 

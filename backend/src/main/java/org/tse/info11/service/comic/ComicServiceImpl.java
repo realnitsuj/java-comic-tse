@@ -19,6 +19,11 @@ public class ComicServiceImpl implements ComicService {
     }
 
     @Override
+    public Comic findComicById(Long id) {
+        return comicRepository.getReferenceById(id);
+    }
+
+    @Override
     public Comic createComic(Comic comic) {
         return this.comicRepository.save(comic);
     }
