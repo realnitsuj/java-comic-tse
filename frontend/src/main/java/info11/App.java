@@ -5,11 +5,14 @@ import javax.swing.*;
 
 public class App {
 	private String nom = "ComicTrack";
+	private Color primary = new Color(109, 49, 162);
 	
-	private JPanel header = new JPanel(new FlowLayout(FlowLayout.LEADING));
+	private JPanel header = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
 	private JPanel sidebar = new JPanel(new BorderLayout());
 	private JPanel content = new JPanel(new BorderLayout());
 	private JFrame frame;
+	
+	private Font customFont = new Font("Sans Serif", Font.PLAIN, 25);
 	
 	public App() {
 		
@@ -17,27 +20,56 @@ public class App {
 		frame.setLayout(new BorderLayout());
 		
 		/** Header **/
+		
+		String filtresListe[] = { "Tout", "Personnages", "Séries", "Auteurs" };
+		
 		JButton accueil = new JButton(this.nom);
 		JTextField recherche = new JTextField(30);
-		
+		JComboBox<String> filtres = new JComboBox<String>(filtresListe);
 		JButton sInscrire = new JButton("S'inscrire");
 		JButton seConnecter = new JButton("Se connecter");
 		
+		accueil.setFont(customFont);
+        recherche.setFont(customFont);
+        filtres.setFont(customFont);
+        sInscrire.setFont(customFont);
+        seConnecter.setFont(customFont);
+		
 		header.add(accueil, BorderLayout.WEST);
 		header.add(recherche, BorderLayout.CENTER);
+		header.add(filtres, BorderLayout.CENTER);
 		header.add(sInscrire, BorderLayout.EAST);
 		header.add(seConnecter, BorderLayout.EAST);
 		
-        header.setBackground(Color.LIGHT_GRAY);
+        header.setBackground(primary);
 		
 		
 		/** Sidebar **/
 		
-		String[] categories = {"Bibliothèque", "Recommandations", "Paramètres"};
-				
+		String[] categories = {"À acheter", "À lire", "En cours", "Lu"};
 		
-		frame.add(header, BorderLayout.NORTH); // En-tête en haut
-        frame.add(sidebar, BorderLayout.WEST); // Sidebar à gauche
+		
+		
+		sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+		sidebar.setBackground(primary);
+		
+		sidebar.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+		
+		//sidebar.add(Box.createVerticalGlue());
+		
+		for (String category : categories) {
+			
+            JButton categoryButton = new JButton(category);
+            categoryButton.setFont(customFont);
+            categoryButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+            sidebar.add(categoryButton);
+            sidebar.add(Box.createRigidArea(new Dimension(200, 20)));
+        }		
+		
+		/** Frame **/
+		
+		frame.add(header, BorderLayout.NORTH);
+        frame.add(sidebar, BorderLayout.WEST);
         frame.add(content, BorderLayout.CENTER);
 		
 		frame.pack();
