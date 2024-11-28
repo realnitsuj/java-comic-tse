@@ -5,22 +5,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.tse.info11.domain.Comic;
 import org.tse.info11.service.comic.ComicService;
+import org.tse.info11.comicvineapi.ComicSearcher;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
 
 @RestController
+@RequestMapping("/comics") // Base path commune
 public class ComicController {
 
     @Autowired
     private ComicService comicService;
 
-    @GetMapping("/comics")
+    @Autowired
+    private ComicSearcher comicSearcher; // Injection de dépendance pour les recherches externes
+
+    // === CRUD pour votre base de données ===
+
+    @GetMapping
     public List<Comic> getComics() {
         return comicService.findAllComics();
     }
 
-    @GetMapping("/comics/{id}")
+    @GetMapping("/{id}")
     @Transactional
     public Comic findComic(@PathVariable Long id) {
         SimpleDateFormat customDateFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -38,9 +45,15 @@ public class ComicController {
         return comicToReturn;
     }
 
-    @PostMapping("/comics")
+    @PostMapping
     public Comic createComic(@RequestBody Comic comic) {
         return comicService.createComic(comic);
     }
 
+    // === Recherches via l'API externe ===
+
+    @GetMapping("/search")
+    public String searchComics(@RequestParam String query, @RequestParam String type) {
+        return comicSearcher.fetchDetails(query, type);
+    }
 }
