@@ -13,7 +13,7 @@ public class ComicSearcher {
         this.comicVineApi = comicVineApi;
     }
 
-    public String fetchDetails(String query, String searchType) {
+    public JsonArray fetchDetails(String query, String searchType) {
         JsonObject jsonResponse = switch (searchType.toLowerCase()) {
             case "character" -> comicVineApi.searchCharacterDetails(query);
             case "title" -> comicVineApi.searchComicsByTitle(query);
@@ -21,25 +21,28 @@ public class ComicSearcher {
         };
 
         if (jsonResponse == null) {
-            return "Erreur : impossible de récupérer les données depuis l'API.";
+            throw new RuntimeException("Erreur : impossible de récupérer les données depuis l'API.");
         }
 
         if (!"OK".equals(jsonResponse.get("error").getAsString())) {
-            return "Erreur dans la réponse de l'API : " + jsonResponse.get("error").getAsString();
+            throw new RuntimeException("Erreur dans la réponse de l'API : " + jsonResponse.get("error").getAsString());
         }
 
         JsonArray results = jsonResponse.getAsJsonArray("results");
         if (results.isEmpty()) {
-            return "Aucun résultat trouvé pour : " + query;
+            throw new RuntimeException("Aucun résultat trouvé pour : " + query);
         }
 
-        StringBuilder output = new StringBuilder();
-        for (int i = 0; i < results.size(); i++) {
-            JsonObject result = results.get(i).getAsJsonObject();
-            output.append("Résultat ").append(i + 1).append(" :\n")
-                  .append("Nom : ").append(result.get("name").getAsString()).append("\n")
-                  .append("---------------------------------------\n");
-        }
-        return output.toString();
+        return results; // Retourne le JSON brut
     }
+
+    // Méthodes utilitaires pour gérer les valeurs JSON
+    private String getJsonString(JsonObject jsonObject, String key) {
+        return jsonObject.has(key) && !jsonObject.get(key).isJsonNull() ? jsonObject.get(key).getAsString() : "Non spécifié";
+    }
+
+    private int getJsonInt(JsonObject jsonObject, String key) {
+        return jsonObject.has(key) && !jsonObject.get(key).isJsonNull() ? jsonObject.get(key).getAsInt() : 0;
+    }
+
 }
