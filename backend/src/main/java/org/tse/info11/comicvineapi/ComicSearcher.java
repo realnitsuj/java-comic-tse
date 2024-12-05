@@ -35,14 +35,4 @@ public class ComicSearcher {
 
         return results; // Retourne le JSON brut
     }
-
-    // Méthodes utilitaires pour gérer les valeurs JSON
-    private String getJsonString(JsonObject jsonObject, String key) {
-        return jsonObject.has(key) && !jsonObject.get(key).isJsonNull() ? jsonObject.get(key).getAsString() : "Non spécifié";
-    }
-
-    private int getJsonInt(JsonObject jsonObject, String key) {
-        return jsonObject.has(key) && !jsonObject.get(key).isJsonNull() ? jsonObject.get(key).getAsInt() : 0;
-    }
-
 }
