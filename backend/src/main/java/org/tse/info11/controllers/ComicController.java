@@ -7,6 +7,8 @@ import org.tse.info11.domain.Comic;
 import org.tse.info11.service.comic.ComicService;
 import org.tse.info11.comicvineapi.ComicSearcher;
 
+import com.google.gson.JsonArray;
+
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -51,9 +53,9 @@ public class ComicController {
     }
 
     // === Recherches via l'API externe ===
-
     @GetMapping("/search")
-    public String searchComics(@RequestParam String query, @RequestParam String type) {
+    public JsonArray searchComics(@RequestParam String query, @RequestParam String type) {
         return comicSearcher.fetchDetails(query, type);
     }
+
 }
