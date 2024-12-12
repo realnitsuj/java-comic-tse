@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -44,12 +43,27 @@ public class ComicVineApi {
     }
 
     public JsonObject searchComicsByTitle(String title) {
-        String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&filter=name:" + title;
+        String encodedTitle = title.replace(" ", "%20");
+        String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&filter=name:" + encodedTitle;
         return sendRequest(endpoint);
     }
 
     public JsonObject searchCharacterDetails(String characterName) {
-        String endpoint = apiUrl + "/characters/?api_key=" + apiKey + "&format=json&filter=name:" + characterName;
+        String encodedCharacter = characterName.replace(" ", "%20");
+        String endpoint = apiUrl + "/characters/?api_key=" + apiKey + "&format=json&filter=name:" + encodedCharacter;
         return sendRequest(endpoint);
     }
+
+    public JsonObject searchPublisherByName(String publisherName) {
+        String encodedPublisher = publisherName.replace(" ", "%20");
+        String endpoint = apiUrl + "/publishers/?api_key=" + apiKey + "&format=json&filter=name:" + encodedPublisher;
+        return sendRequest(endpoint);
+    }
+
+    public JsonObject getPublisherDetailsById(String publisherId) {
+        // Ici l'ID ne nécessite pas de transformation, car c'est un identifiant numérique ou alphanumérique fourni par l'API
+        String endpoint = apiUrl + "/publisher/" + publisherId + "/?api_key=" + apiKey + "&format=json";
+        return sendRequest(endpoint);
+    }
+
 }
