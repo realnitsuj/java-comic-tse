@@ -15,7 +15,7 @@ public class Main {
         try {
             // Recherche par personnage
             JsonArray characterResults = comicSearcher.fetchDetails("Kang", "character");
-            System.out.println("Recherche par personnage (JSON brut) :\n" + characterResults.toString());
+            System.out.println("Recherche par personnage :\n" + characterResults.toString());
 
             // Exemple de traitement des résultats
             characterResults.forEach(result -> {
@@ -24,12 +24,14 @@ public class Main {
             });
 
             // Recherche par titre
-            JsonArray titleResults = comicSearcher.fetchDetails("The%20Amazing%20Spider-Man", "title");
-            System.out.println("Recherche par titre (JSON brut) :\n" + titleResults.toString());
+            JsonArray titleResults = comicSearcher.fetchDetails("The Amazing Spider-Man", "title");
+            System.out.println("Recherche par titre :\n" + titleResults.toString());
+
+            // Recherche par publisher
+            JsonObject publisherData = comicSearcher.fetchPublisherDetails("Marvel");
+            System.out.println("Données transformées de l'éditeur :" + publisherData.toString());
         } catch (RuntimeException e) {
             System.err.println("Erreur : " + e.getMessage());
         }
     }
 }
-
-// %20 c'est pour les espaces
