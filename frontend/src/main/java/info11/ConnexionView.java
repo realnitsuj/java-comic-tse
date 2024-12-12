@@ -6,6 +6,8 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -18,8 +20,9 @@ import javax.swing.SwingUtilities;
 public class ConnexionView extends JFrame {
     public ConnexionView() {
         // Configuration de la fenêtre principale
-        setTitle("Connection");
+        setTitle("Connexion");
         setSize(500, 350); // Taille par défaut
+        setAlwaysOnTop(true);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null); // Centrer la fenêtre
         setResizable(false);
@@ -35,7 +38,7 @@ public class ConnexionView extends JFrame {
         gbc.insets = new Insets(10, 10, 10, 10); // Marges
 
         // Label "Connection"
-        JLabel lblTitre = new JLabel("Connection");
+        JLabel lblTitre = new JLabel("Connexion");
         lblTitre.setFont(new Font("Sans Serif", Font.BOLD, 24));
         lblTitre.setForeground(Color.WHITE);
         gbc.gridx = 0;
@@ -100,6 +103,13 @@ public class ConnexionView extends JFrame {
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
+        btnAnnuler.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // Dispose the second window (close it)
+                dispose();
+            }
+        });
         btnAnnuler.setBackground(Color.RED);
         btnAnnuler.setForeground(Color.WHITE);
         btnAnnuler.setFont(new Font("Sans Serif", Font.PLAIN, 16));
@@ -131,9 +141,6 @@ public class ConnexionView extends JFrame {
         setVisible(true);
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(ConnexionView::new);
-    }
 }
 
 

@@ -6,6 +6,8 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -20,7 +22,7 @@ public class InscriptionView extends JFrame {
         // Configuration de la fenêtre principale
         setTitle("Inscription");
         setSize(500, 300); // Taille par défaut
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setAlwaysOnTop(true);
         setLocationRelativeTo(null); // Centrer la fenêtre
         setResizable(false);
 
@@ -83,6 +85,13 @@ public class InscriptionView extends JFrame {
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
+        btnAnnuler.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // Dispose the second window (close it)
+                dispose();
+            }
+        });
         btnAnnuler.setBackground(Color.RED);
         btnAnnuler.setForeground(Color.WHITE);
         btnAnnuler.setFont(new Font("Sans Serif", Font.PLAIN, 16));
@@ -114,7 +123,4 @@ public class InscriptionView extends JFrame {
         setVisible(true);
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(InscriptionView::new);
-    }
 }
