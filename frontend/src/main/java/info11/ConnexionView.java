@@ -15,7 +15,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 
 public class ConnexionView extends JFrame {
     public ConnexionView() {
@@ -37,7 +36,7 @@ public class ConnexionView extends JFrame {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10); // Marges
 
-        // Label "Connection"
+        // Label "Connexion"
         JLabel lblTitre = new JLabel("Connexion");
         lblTitre.setFont(new Font("Sans Serif", Font.BOLD, 24));
         lblTitre.setForeground(Color.WHITE);
@@ -80,22 +79,7 @@ public class ConnexionView extends JFrame {
         gbc.gridy = 3;
         gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtMotDePasse, gbc);
-
-        // Champ Confirmation du mot de passe
-        JLabel lblConfirmation = new JLabel("Confirmation :");
-        lblConfirmation.setFont(new Font("Sans Serif", Font.PLAIN, 18));
-        lblConfirmation.setForeground(Color.WHITE);
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.anchor = GridBagConstraints.LINE_END;
-        mainPanel.add(lblConfirmation, gbc);
-
-        JPasswordField txtConfirmation = new JPasswordField(20);
-        txtConfirmation.setFont(new Font("Sans Serif", Font.PLAIN, 16));
-        gbc.gridx = 1;
-        gbc.gridy = 4;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        mainPanel.add(txtConfirmation, gbc);
+      
 
         // Boutons
         JPanel buttonPanel = new JPanel();
