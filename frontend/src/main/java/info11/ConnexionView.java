@@ -6,6 +6,8 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -13,13 +15,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 
 public class ConnexionView extends JFrame {
     public ConnexionView() {
         // Configuration de la fenêtre principale
-        setTitle("Connection");
+        setTitle("Connexion");
         setSize(500, 350); // Taille par défaut
+        setAlwaysOnTop(true);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null); // Centrer la fenêtre
         setResizable(false);
@@ -34,8 +36,8 @@ public class ConnexionView extends JFrame {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10); // Marges
 
-        // Label "Connection"
-        JLabel lblTitre = new JLabel("Connection");
+        // Label "Connexion"
+        JLabel lblTitre = new JLabel("Connexion");
         lblTitre.setFont(new Font("Sans Serif", Font.BOLD, 24));
         lblTitre.setForeground(Color.WHITE);
         gbc.gridx = 0;
@@ -77,22 +79,7 @@ public class ConnexionView extends JFrame {
         gbc.gridy = 3;
         gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtMotDePasse, gbc);
-
-        // Champ Confirmation du mot de passe
-        JLabel lblConfirmation = new JLabel("Confirmation :");
-        lblConfirmation.setFont(new Font("Sans Serif", Font.PLAIN, 18));
-        lblConfirmation.setForeground(Color.WHITE);
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.anchor = GridBagConstraints.LINE_END;
-        mainPanel.add(lblConfirmation, gbc);
-
-        JPasswordField txtConfirmation = new JPasswordField(20);
-        txtConfirmation.setFont(new Font("Sans Serif", Font.PLAIN, 16));
-        gbc.gridx = 1;
-        gbc.gridy = 4;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        mainPanel.add(txtConfirmation, gbc);
+      
 
         // Boutons
         JPanel buttonPanel = new JPanel();
@@ -100,6 +87,13 @@ public class ConnexionView extends JFrame {
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
+        btnAnnuler.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // Dispose the second window (close it)
+                dispose();
+            }
+        });
         btnAnnuler.setBackground(Color.RED);
         btnAnnuler.setForeground(Color.WHITE);
         btnAnnuler.setFont(new Font("Sans Serif", Font.PLAIN, 16));
@@ -131,9 +125,6 @@ public class ConnexionView extends JFrame {
         setVisible(true);
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(ConnexionView::new);
-    }
 }
 
 
