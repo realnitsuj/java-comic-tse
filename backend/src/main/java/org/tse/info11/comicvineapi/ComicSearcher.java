@@ -13,73 +13,85 @@ public class ComicSearcher {
         this.comicVineApi = comicVineApi;
     }
 
+    /**
+     * Recherche des détails en fonction du type de recherche (character, title, author, all).
+     */
     public JsonArray fetchDetails(String query, String searchType) {
-        JsonObject jsonResponse = switch (searchType.toLowerCase()) {
-            case "character" -> comicVineApi.searchCharacterDetails(query);
-            case "title" -> comicVineApi.searchComicsByTitle(query);
-            default -> throw new IllegalArgumentException("Type de recherche invalide : " + searchType);
-        };
+        JsonArray allResults = new JsonArray();  // Résultats combinés pour "all"
 
-        if (jsonResponse == null) {
-            throw new RuntimeException("Erreur : impossible de récupérer les données depuis l'API.");
+        try {
+            switch (searchType.toLowerCase()) {
+                case "character":
+                    System.out.println("Recherche de personnages...");
+                    return comicVineApi.searchCharacterDetails(query).getAsJsonArray("results");
+
+                case "title":
+                    System.out.println("Recherche de titres...");
+                    return comicVineApi.searchComicsByTitle(query).getAsJsonArray("results");
+
+                case "author":
+                    System.out.println("Recherche des éditeurs (auteurs)...");
+                    return comicVineApi.searchPublisherByName(query).getAsJsonArray("results");
+
+                case "all":
+                    System.out.println("Recherche globale (all) pour : " + query);
+
+                    // Recherche des personnages
+                    try {
+                        JsonArray characters = comicVineApi.searchCharacterDetails(query).getAsJsonArray("results");
+                        if (characters != null) {
+                            allResults.addAll(characters);
+                            System.out.println("Personnages trouvés : " + characters.size());
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Erreur lors de la recherche des personnages : " + e.getMessage());
+                    }
+
+                    // Recherche des titres
+                    try {
+                        JsonArray titles = comicVineApi.searchComicsByTitle(query).getAsJsonArray("results");
+                        if (titles != null) {
+                            allResults.addAll(titles);
+                            System.out.println("Titres trouvés : " + titles.size());
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Erreur lors de la recherche des titres : " + e.getMessage());
+                    }
+
+                    // Recherche des éditeurs
+                    try {
+                        JsonArray publishers = comicVineApi.searchPublisherByName(query).getAsJsonArray("results");
+                        if (publishers != null) {
+                            allResults.addAll(publishers);
+                            System.out.println("Éditeurs trouvés : " + publishers.size());
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Erreur lors de la recherche des éditeurs : " + e.getMessage());
+                    }
+
+                    return allResults;
+
+                default:
+                    throw new IllegalArgumentException("Type de recherche invalide : " + searchType);
+            }
+        } catch (Exception e) {
+            System.err.println("Erreur lors de la récupération des détails : " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Erreur lors de la recherche des données : " + e.getMessage());
         }
-
-        if (!"OK".equals(jsonResponse.get("error").getAsString())) {
-            throw new RuntimeException("Erreur dans la réponse de l'API : " + jsonResponse.get("error").getAsString());
-        }
-
-        JsonArray results = jsonResponse.getAsJsonArray("results");
-        if (results.isEmpty()) {
-            throw new RuntimeException("Aucun résultat trouvé pour : " + query);
-        }
-
-        return results; // Retourne le JSON brut
     }
 
-    public JsonObject fetchPublisherDetails(String publisherName) {
-        // Étape 1 : Rechercher l’éditeur par nom
+
+    private JsonObject fetchPublisherDetails(String publisherName) {
+        System.out.println("Recherche des détails de l'éditeur pour : " + publisherName);
         JsonObject searchResponse = comicVineApi.searchPublisherByName(publisherName);
-        if (searchResponse == null || !"OK".equals(searchResponse.get("error").getAsString())) {
+        if (searchResponse == null || !"OK".equalsIgnoreCase(searchResponse.get("error").getAsString())) {
             throw new RuntimeException("Erreur lors de la recherche de l'éditeur.");
         }
-
-        // On récupère la liste des résultats
         JsonArray publisherResults = searchResponse.getAsJsonArray("results");
         if (publisherResults.size() == 0) {
             throw new RuntimeException("Aucun éditeur trouvé pour : " + publisherName);
         }
-
-        // On prend le premier résultat trouvé
-        JsonObject firstPublisher = publisherResults.get(0).getAsJsonObject();
-        String publisherId = firstPublisher.get("id").getAsString();
-
-        // Étape 2 : Récupérer les détails complets de l’éditeur via son ID
-        JsonObject publisherDetailsResponse = comicVineApi.getPublisherDetailsById(publisherId);
-        if (publisherDetailsResponse == null || !"OK".equals(publisherDetailsResponse.get("error").getAsString())) {
-            throw new RuntimeException("Erreur lors de la récupération des détails de l'éditeur.");
-        }
-
-        // Extraction des données pertinentes
-        JsonObject results = publisherDetailsResponse.getAsJsonObject("results");
-        if (results == null) {
-            throw new RuntimeException("Données de l'éditeur introuvables dans la réponse.");
-        }
-
-        String namePublisher = results.get("name") != null ? results.get("name").getAsString() : "Inconnu";
-        JsonArray charactersPublisher = results.getAsJsonArray("characters") != null
-                ? results.getAsJsonArray("characters")
-                : new JsonArray();
-        JsonArray volumesPublisher = results.getAsJsonArray("volumes") != null
-                ? results.getAsJsonArray("volumes")
-                : new JsonArray();
-
-        // Créer un nouvel objet JSON avec uniquement les informations demandées
-        JsonObject publisherInfo = new JsonObject();
-        publisherInfo.addProperty("namePublisher", namePublisher);
-        publisherInfo.add("charactersPublisher", charactersPublisher);
-        publisherInfo.add("volumesPublisher", volumesPublisher);
-
-        return publisherInfo;
+        return publisherResults.get(0).getAsJsonObject();
     }
-
 }

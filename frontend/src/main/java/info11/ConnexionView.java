@@ -1,4 +1,4 @@
-package info11;
+package src.main.java.info11;
 
 import java.awt.Color;
 import java.awt.FlowLayout;

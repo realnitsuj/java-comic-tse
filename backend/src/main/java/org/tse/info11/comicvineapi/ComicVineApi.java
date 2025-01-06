@@ -19,7 +19,8 @@ public class ComicVineApi {
     @Value("${comicvine.api.key}")
     private String apiKey;
 
-    private JsonObject sendRequest(String endpoint) {
+    public JsonObject sendRequest(String endpoint) {
+        System.out.println("Appel de l'API avec l'URL : " + endpoint);
         StringBuilder result = new StringBuilder();
         try {
             URL url = new URL(endpoint);
@@ -42,11 +43,14 @@ public class ComicVineApi {
         }
     }
 
+
+
     public JsonObject searchComicsByTitle(String title) {
         String encodedTitle = title.replace(" ", "%20");
         String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&filter=name:" + encodedTitle;
         return sendRequest(endpoint);
     }
+
 
     public JsonObject searchCharacterDetails(String characterName) {
         String encodedCharacter = characterName.replace(" ", "%20");
