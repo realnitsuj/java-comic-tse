@@ -2,6 +2,7 @@ package src.main.java.info11.ui;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.tse.info11.BooterSpring;
 import src.main.java.info11.ui.component.ComicMinia;
 import src.main.java.info11.ui.component.Header;
 import src.main.java.info11.ui.component.Sidebar;
@@ -84,7 +85,7 @@ public class Application extends JFrame {
      * Point d'entrée principal de l'application.
      */
     public static void main(String[] args) {
-        ConfigurableApplicationContext context = SpringApplication.run(org.tse.info11.Info11Application.class, args);
+        ConfigurableApplicationContext context = SpringApplication.run(BooterSpring.class, args);
         SwingUtilities.invokeLater(() -> new Application(context));
     }
 }
