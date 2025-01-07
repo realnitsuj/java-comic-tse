@@ -21,7 +21,8 @@ public class App extends JFrame {
         setName(this.nom);
         setLayout(new BorderLayout());
 
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        // GridLayout avec 4 colonnes et autant de lignes que nécessaire
+        content.setLayout(new GridLayout(0, 4, 10, 10)); // 4 colonnes, espacement horizontal et vertical de 10 pixels
         content.setBackground(primary);
         content.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -50,14 +51,6 @@ public class App extends JFrame {
         content.revalidate();
         content.repaint();
     }
-
-
-
-
-
-
-
-
 
     public static void main(String[] args) {
         ConfigurableApplicationContext context = SpringApplication.run(org.tse.info11.Info11Application.class, args);
