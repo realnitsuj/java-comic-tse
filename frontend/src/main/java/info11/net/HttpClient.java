@@ -1,4 +1,4 @@
-package src.main.java.info11;
+package src.main.java.info11.net;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;

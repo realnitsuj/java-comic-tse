@@ -1,4 +1,4 @@
-package src.main.java.info11;
+package src.main.java.info11.ui.component;
 
 import java.awt.Color;
 import java.awt.Component;

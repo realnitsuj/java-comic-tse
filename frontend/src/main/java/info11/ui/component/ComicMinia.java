@@ -1,4 +1,6 @@
-package src.main.java.info11;
+package src.main.java.info11.ui.component;
+
+import src.main.java.info11.ui.views.ComicDetailsView;
 
 import javax.swing.*;
 import java.awt.*;

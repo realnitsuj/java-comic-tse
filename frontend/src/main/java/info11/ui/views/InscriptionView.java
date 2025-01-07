@@ -1,4 +1,4 @@
-package src.main.java.info11;
+package src.main.java.info11.ui.views;
 
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -15,7 +15,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 
 public class InscriptionView extends JFrame {
     public InscriptionView() {

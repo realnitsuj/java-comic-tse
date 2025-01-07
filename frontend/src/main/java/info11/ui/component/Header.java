@@ -1,10 +1,12 @@
-package src.main.java.info11;
+package src.main.java.info11.ui.component;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import src.main.java.info11.net.HttpClient;
+import src.main.java.info11.ui.Application;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
@@ -21,7 +23,7 @@ public class Header extends JPanel {
 
 	private JTextField recherche;
 	private JComboBox<String> filtres;
-	private App parentApp;
+	private Application parentApplication;
 
 	// Couleurs souhaitées
 	private final Color GREY_BUTTON_COLOR = new Color(80, 80, 80);     // Boutons gris
@@ -98,8 +100,8 @@ public class Header extends JPanel {
 	/**
 	 * Définit la fenêtre parent afin de pouvoir rafraîchir l'affichage.
 	 */
-	public void setParentApp(App app) {
-		this.parentApp = app;
+	public void setParentApp(Application application) {
+		this.parentApplication = application;
 	}
 
 	/**
@@ -140,8 +142,8 @@ public class Header extends JPanel {
 						comics.add(new ComicMinia(title, coverUrl, isPublisher, comicData));
 					}
 
-					if (parentApp != null) {
-						parentApp.afficherComics(comics);
+					if (parentApplication != null) {
+						parentApplication.afficherComics(comics);
 					}
 
 				} catch (Exception ex) {

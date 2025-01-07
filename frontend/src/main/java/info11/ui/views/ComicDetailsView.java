@@ -1,4 +1,4 @@
-package src.main.java.info11;
+package src.main.java.info11.ui.views;
 
 import javax.swing.*;
 import java.awt.*;

@@ -1,13 +1,16 @@
-package src.main.java.info11;
+package src.main.java.info11.ui;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
+import src.main.java.info11.ui.component.ComicMinia;
+import src.main.java.info11.ui.component.Header;
+import src.main.java.info11.ui.component.Sidebar;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-public class App extends JFrame {
+public class Application extends JFrame {
 
     private String nom = "ComicTrack";
     private Color primary = new Color(109, 49, 162);
@@ -19,7 +22,7 @@ public class App extends JFrame {
 
     private final int COLUMNS = 4;  // Nombre de colonnes fixes
 
-    public App(ConfigurableApplicationContext context) {
+    public Application(ConfigurableApplicationContext context) {
         setName(this.nom);
         setLayout(new BorderLayout());
 
@@ -82,6 +85,6 @@ public class App extends JFrame {
      */
     public static void main(String[] args) {
         ConfigurableApplicationContext context = SpringApplication.run(org.tse.info11.Info11Application.class, args);
-        SwingUtilities.invokeLater(() -> new App(context));
+        SwingUtilities.invokeLater(() -> new Application(context));
     }
 }
