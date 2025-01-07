@@ -5,24 +5,25 @@ import org.springframework.context.ConfigurableApplicationContext;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.List;  // Import correct pour les collections
-
+import java.util.List;
 
 public class App extends JFrame {
 
     private String nom = "ComicTrack";
     private Color primary = new Color(109, 49, 162);
     private Font customFont = new Font("Sans Serif", Font.PLAIN, 25);
-    private JPanel content = new JPanel(); // Panneau central pour afficher les comics
-    private Header header = new Header(nom, primary, customFont); // Barre de recherche
-    private Sidebar sidebar = new Sidebar(primary, customFont); // Menu latéral
+    private JPanel content = new JPanel();  // Panneau central pour afficher les comics
+    private Header header = new Header(nom, primary, customFont);  // Barre de recherche
+    private Sidebar sidebar = new Sidebar(primary, customFont);  // Menu latéral
+    private JScrollPane scrollPane;  // ScrollPane global pour accéder aux barres de défilement
+
+    private final int COLUMNS = 4;  // Nombre de colonnes fixes
 
     public App(ConfigurableApplicationContext context) {
         setName(this.nom);
         setLayout(new BorderLayout());
 
-        // GridLayout avec 4 colonnes et autant de lignes que nécessaire
-        content.setLayout(new GridLayout(0, 4, 10, 10)); // 4 colonnes, espacement horizontal et vertical de 10 pixels
+        content.setLayout(new GridLayout(0, COLUMNS, 10, 10));  // Fixe à 4 colonnes
         content.setBackground(primary);
         content.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -30,11 +31,12 @@ public class App extends JFrame {
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
 
-        header.setParentApp(this); // Relier le Header à la fenêtre principale
+        header.setParentApp(this);  // Relier le Header à la fenêtre principale
 
-        JScrollPane scrollPane = new JScrollPane(content,
+        scrollPane = new JScrollPane(content,
                 JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(30);  // Défilement initial
         add(scrollPane, BorderLayout.CENTER);
 
         pack();
@@ -43,15 +45,41 @@ public class App extends JFrame {
         setVisible(true);
     }
 
+    /**
+     * Affiche la liste des comics sous forme de vignettes dans le panneau central.
+     *
+     * @param comics La liste des vignettes `ComicMinia` à afficher.
+     */
     public void afficherComics(List<ComicMinia> comics) {
-        content.removeAll();
+        content.removeAll();  // Supprimer les anciens résultats
+        int totalComics = comics.size();
+        int placeholders = (COLUMNS - (totalComics % COLUMNS)) % COLUMNS;  // Nombre de cases vides nécessaires pour compléter la ligne
+
         for (ComicMinia comic : comics) {
             content.add(comic);
         }
-        content.revalidate();
+
+        // Ajouter des "placeholders" invisibles pour compléter la ligne
+        for (int i = 0; i < placeholders; i++) {
+            JPanel emptyPanel = new JPanel();  // Panel vide pour remplir la grille
+            emptyPanel.setPreferredSize(new Dimension(200, 350));  // Taille identique à une vignette normale
+            emptyPanel.setOpaque(false);  // Invisible
+            content.add(emptyPanel);
+        }
+
+        // Ajuster la vitesse de défilement en fonction du nombre de résultats
+        int scrollSpeed = Math.max(10, totalComics / 4);  // Minimum de 10 pour éviter un scroll trop lent
+        scrollPane.getVerticalScrollBar().setUnitIncrement(scrollSpeed);  // Appliquer la nouvelle vitesse
+
+        System.out.println("Vitesse de défilement ajustée à : " + scrollSpeed);
+
+        content.revalidate();  // Re-valider le panel pour rafraîchir l'affichage
         content.repaint();
     }
 
+    /**
+     * Point d'entrée principal de l'application.
+     */
     public static void main(String[] args) {
         ConfigurableApplicationContext context = SpringApplication.run(org.tse.info11.Info11Application.class, args);
         SwingUtilities.invokeLater(() -> new App(context));
