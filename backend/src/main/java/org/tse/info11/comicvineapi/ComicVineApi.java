@@ -20,7 +20,6 @@ public class ComicVineApi {
     private String apiKey;
 
     public JsonObject sendRequest(String endpoint) {
-        System.out.println("Appel de l'API avec l'URL : " + endpoint);
         StringBuilder result = new StringBuilder();
         try {
             URL url = new URL(endpoint);
@@ -37,20 +36,15 @@ public class ComicVineApi {
 
             return JsonParser.parseString(result.toString()).getAsJsonObject();
         } catch (Exception e) {
-            System.err.println("Erreur lors de la requête : " + e.getMessage());
-            e.printStackTrace();
             return null;
         }
     }
-
-
 
     public JsonObject searchComicsByTitle(String title) {
         String encodedTitle = title.replace(" ", "%20");
         String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&filter=name:" + encodedTitle;
         return sendRequest(endpoint);
     }
-
 
     public JsonObject searchCharacterDetails(String characterName) {
         String encodedCharacter = characterName.replace(" ", "%20");
@@ -63,11 +57,4 @@ public class ComicVineApi {
         String endpoint = apiUrl + "/publishers/?api_key=" + apiKey + "&format=json&filter=name:" + encodedPublisher;
         return sendRequest(endpoint);
     }
-
-    public JsonObject getPublisherDetailsById(String publisherId) {
-        // Ici l'ID ne nécessite pas de transformation, car c'est un identifiant numérique ou alphanumérique fourni par l'API
-        String endpoint = apiUrl + "/publisher/" + publisherId + "/?api_key=" + apiKey + "&format=json";
-        return sendRequest(endpoint);
-    }
-
 }
