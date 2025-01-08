@@ -25,88 +25,130 @@ public class Header extends JPanel {
 	private JComboBox<String> filtres;
 	private Application parentApplication;
 
-	// Couleurs souhaitées
-	private final Color GREY_BUTTON_COLOR = new Color(80, 80, 80);     // Boutons gris
-	private final Color PURPLE_BUTTON_COLOR = new Color(109, 49, 162); // Bouton se connecter (mauve)
-	private final Color TEXT_COLOR = Color.WHITE;                      // Couleur du texte en blanc
-	private final Color BUTTON_HOVER_COLOR = new Color(100, 100, 100); // Couleur survolée
-	private final Color CLICK_COLOR = new Color(70, 70, 70);           // Couleur à l'appui
+	// Couleurs existantes
+	private final Color GREY_BUTTON_COLOR = new Color(80, 80, 80);
+	private final Color PURPLE_BUTTON_COLOR = new Color(109, 49, 162);
+	private final Color TEXT_COLOR = Color.WHITE;
+	private final Color BUTTON_HOVER_COLOR = new Color(100, 100, 100);
+	private final Color CLICK_COLOR = new Color(70, 70, 70);
 
 	public Header(String titre, Color background, Font customFont) {
-		String[] filtresListe = {"Tout", "Personnages", "Séries", "Auteurs"};
+		/*
+		 * Police intermédiaire (18 px), équilibrée pour être lisible et éviter les coupures.
+		 */
+		Font mediumFont = customFont.deriveFont(18f);
 
-		JButton accueil = new JButton(titre);         // Bouton "ComicTrack"
-		recherche = new JTextField(20);
+		// Choix des filtres
+		String[] filtresListe = { "Tout", "Personnages", "Séries", "Auteurs" };
+
+		// Composants
+		JButton accueil = new JButton(titre);  // "ComicTrack"
+		recherche = new JTextField();
 		filtres = new JComboBox<>(filtresListe);
 		JButton boutonRecherche = new JButton("Rechercher");
 		JButton sInscrire = new JButton("S'inscrire");
 		JButton seConnecter = new JButton("Se connecter");
 
-		// Appliquer la police personnalisée
-		accueil.setFont(customFont);
-		recherche.setFont(customFont);
-		filtres.setFont(customFont);
-		boutonRecherche.setFont(customFont);
-		sInscrire.setFont(customFont);
-		seConnecter.setFont(customFont);
+		// Appliquer la police
+		accueil.setFont(mediumFont);
+		recherche.setFont(mediumFont);
+		filtres.setFont(mediumFont);
+		boutonRecherche.setFont(mediumFont);
+		sInscrire.setFont(mediumFont);
+		seConnecter.setFont(mediumFont);
 
-		// Personnaliser le style des boutons
+		// Styles des boutons
 		styleGreyButton(accueil);
+		styleGreyButton(boutonRecherche);
 		styleGreyButton(sInscrire);
 		stylePurpleButton(seConnecter);
 
-		// Bouton "Rechercher"
-		styleGreyButton(boutonRecherche);
-
-		// Bouton "Rechercher" → déclenche la recherche
+		// Actions
 		boutonRecherche.addActionListener(e -> effectuerRecherche());
-		// Lancer la recherche avec la touche "Entrée"
 		recherche.addActionListener(e -> effectuerRecherche());
 
-		// Mise en page
-		setLayout(new GridBagLayout());
-		GridBagConstraints gbc = new GridBagConstraints();
-		gbc.insets = new Insets(5, 10, 5, 10);
-		gbc.fill = GridBagConstraints.HORIZONTAL;
+		// Layout en X
+		setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
+		setBackground(Color.BLACK);
 
-		gbc.gridx = 0;
-		gbc.weightx = 0.2;
-		add(accueil, gbc);
+		/*
+		 * On aligne le Header avec la Sidebar (marge de 20 px).
+		 */
+		setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
 
-		gbc.gridx = 1;
-		gbc.weightx = 1;
-		add(recherche, gbc);
+		// Hauteur globale du Header (plus fin)
+		setPreferredSize(new Dimension(0, 65));
 
-		gbc.gridx = 2;
-		gbc.weightx = 0.1;
-		add(filtres, gbc);
+		/*
+		 * On fixe les tailles pour empêcher l'étirement :
+		 * - Barre de recherche très large (500 px).
+		 * - ComboBox collée (aucun espace).
+		 * - Les autres composants conservent une largeur adaptée à leur texte.
+		 */
+		Dimension searchDim = new Dimension(500, 30);  // Barre de recherche élargie
+		Dimension comboDim = new Dimension(130, 30);   // ComboBox (assez large pour "Personnages")
+		Dimension btnDim = new Dimension(120, 30);     // Pour les boutons
+		Dimension accueilDim = new Dimension(140, 30); // "ComicTrack"
 
-		gbc.gridx = 3;
-		gbc.weightx = 0.1;
-		add(boutonRecherche, gbc);
+		// ComicTrack
+		accueil.setPreferredSize(accueilDim);
+		accueil.setMaximumSize(accueilDim);
 
-		gbc.gridx = 4;
-		gbc.weightx = 0.2;
-		add(sInscrire, gbc);
+		// Barre de recherche
+		recherche.setPreferredSize(searchDim);
+		recherche.setMaximumSize(searchDim);
 
-		gbc.gridx = 5;
-		gbc.weightx = 0.2;
-		add(seConnecter, gbc);
+		// ComboBox (collée à la barre, même hauteur)
+		filtres.setPreferredSize(comboDim);
+		filtres.setMaximumSize(comboDim);
 
-		// Couleur de fond du Header
-		setBackground(background);
+		// Bouton "Rechercher"
+		boutonRecherche.setPreferredSize(btnDim);
+		boutonRecherche.setMaximumSize(btnDim);
+
+		// Boutons "S'inscrire" et "Se connecter"
+		sInscrire.setPreferredSize(btnDim);
+		sInscrire.setMaximumSize(btnDim);
+		seConnecter.setPreferredSize(btnDim);
+		seConnecter.setMaximumSize(btnDim);
+
+		// PanelDroite pour aligner tout à droite
+		JPanel panelDroite = new JPanel();
+		panelDroite.setLayout(new BoxLayout(panelDroite, BoxLayout.X_AXIS));
+		panelDroite.setOpaque(false);
+
+		/*
+		 * On colle directement la ComboBox (filtres) à la barre de recherche.
+		 * Il n'y a aucun strut entre les deux => 0 espace.
+		 */
+		panelDroite.add(recherche);
+		panelDroite.add(filtres);
+
+		// Petit espace avant le bouton Rechercher
+		panelDroite.add(Box.createHorizontalStrut(10));
+		panelDroite.add(boutonRecherche);
+
+		// Espaces entre les autres boutons
+		panelDroite.add(Box.createHorizontalStrut(8));
+		panelDroite.add(sInscrire);
+		panelDroite.add(Box.createHorizontalStrut(8));
+		panelDroite.add(seConnecter);
+
+		// Placer ComicTrack à gauche
+		add(accueil);
+		// Pousser le reste à droite
+		add(Box.createHorizontalGlue());
+		add(panelDroite);
 	}
 
-	/**
-	 * Définit la fenêtre parent afin de pouvoir rafraîchir l'affichage.
-	 */
+	// -------------------------------------------------------------------------
+	// Méthodes utilitaires et recherche (inchangées)
+	// -------------------------------------------------------------------------
+
 	public void setParentApp(Application application) {
 		this.parentApplication = application;
 	}
 
-	/**
-	 * Lance une recherche selon la requête et le type sélectionné dans la ComboBox.
-	 */
 	private void effectuerRecherche() {
 		new SwingWorker<Void, Void>() {
 			@Override
@@ -154,13 +196,10 @@ public class Header extends JPanel {
 		}.execute();
 	}
 
-	/**
-	 * Convertit le type de recherche sélectionné en paramètre d'URL pour le back-end.
-	 */
 	private String convertTypeToEndpoint(String type) {
 		switch (type) {
 			case "Tout":
-				return "all";  // Recherche globale
+				return "all";
 			case "Personnages":
 				return "character";
 			case "Séries":
@@ -172,18 +211,14 @@ public class Header extends JPanel {
 		}
 	}
 
-	/**
-	 * Applique un style "gris" à un bouton (fond gris et texte blanc).
-	 */
 	private void styleGreyButton(JButton button) {
 		button.setBackground(GREY_BUTTON_COLOR);
 		button.setForeground(TEXT_COLOR);
-		button.setBorder(new LineBorder(Color.DARK_GRAY, 1));  // Bordure fine
+		button.setBorder(new LineBorder(Color.DARK_GRAY, 1));
 		button.setOpaque(true);
 		button.setFocusPainted(false);
-		button.setMargin(new Insets(8, 12, 8, 12));
+		button.setMargin(new Insets(5, 8, 5, 8));
 
-		// Ajout d'animations au survol et à l'appui
 		button.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseEntered(MouseEvent e) {
@@ -207,18 +242,14 @@ public class Header extends JPanel {
 		});
 	}
 
-	/**
-	 * Applique un style "mauve" à un bouton (fond mauve et texte blanc).
-	 */
 	private void stylePurpleButton(JButton button) {
 		button.setBackground(PURPLE_BUTTON_COLOR);
 		button.setForeground(TEXT_COLOR);
-		button.setBorder(new LineBorder(Color.DARK_GRAY, 1));  // Bordure fine
+		button.setBorder(new LineBorder(Color.DARK_GRAY, 1));
 		button.setOpaque(true);
 		button.setFocusPainted(false);
-		button.setMargin(new Insets(8, 12, 8, 12));
+		button.setMargin(new Insets(5, 8, 5, 8));
 
-		// Ajout d'animations au survol et à l'appui
 		button.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseEntered(MouseEvent e) {
