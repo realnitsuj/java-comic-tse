@@ -19,7 +19,7 @@ public class ComicVineApi {
     @Value("${comicvine.api.key}")
     private String apiKey;
 
-    private JsonObject sendRequest(String endpoint) {
+    public JsonObject sendRequest(String endpoint) {
         StringBuilder result = new StringBuilder();
         try {
             URL url = new URL(endpoint);
@@ -36,8 +36,6 @@ public class ComicVineApi {
 
             return JsonParser.parseString(result.toString()).getAsJsonObject();
         } catch (Exception e) {
-            System.err.println("Erreur lors de la requête : " + e.getMessage());
-            e.printStackTrace();
             return null;
         }
     }
@@ -59,11 +57,4 @@ public class ComicVineApi {
         String endpoint = apiUrl + "/publishers/?api_key=" + apiKey + "&format=json&filter=name:" + encodedPublisher;
         return sendRequest(endpoint);
     }
-
-    public JsonObject getPublisherDetailsById(String publisherId) {
-        // Ici l'ID ne nécessite pas de transformation, car c'est un identifiant numérique ou alphanumérique fourni par l'API
-        String endpoint = apiUrl + "/publisher/" + publisherId + "/?api_key=" + apiKey + "&format=json";
-        return sendRequest(endpoint);
-    }
-
 }

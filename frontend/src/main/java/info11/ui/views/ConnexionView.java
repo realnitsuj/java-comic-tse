@@ -1,29 +1,18 @@
-package info11;
+package src.main.java.info11.ui.views;
 
-import java.awt.Color;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTextField;
 
 public class ConnexionView extends JFrame {
+    private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);  // Police cohérente avec la page d'accueil
+
     public ConnexionView() {
         // Configuration de la fenêtre principale
         setTitle("Connexion");
         setSize(500, 350); // Taille par défaut
-        setAlwaysOnTop(true);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null); // Centrer la fenêtre
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);  // Ferme uniquement cette fenêtre
+        setLocationRelativeTo(null); // Centre la fenêtre
         setResizable(false);
 
         // Couleur principale de fond
@@ -38,7 +27,7 @@ public class ConnexionView extends JFrame {
 
         // Label "Connexion"
         JLabel lblTitre = new JLabel("Connexion");
-        lblTitre.setFont(new Font("Sans Serif", Font.BOLD, 24));
+        lblTitre.setFont(customFont.deriveFont(Font.BOLD, 24));
         lblTitre.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -48,7 +37,6 @@ public class ConnexionView extends JFrame {
 
         // Champ Nom d'utilisateur
         JLabel lblIdentifiant = new JLabel("Identifiant :");
-        lblIdentifiant.setFont(new Font("Sans Serif", Font.PLAIN, 18));
         lblIdentifiant.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 1;
@@ -57,16 +45,13 @@ public class ConnexionView extends JFrame {
         mainPanel.add(lblIdentifiant, gbc);
 
         JTextField txtIdentifiant = new JTextField(20);
-        txtIdentifiant.setFont(new Font("Sans Serif", Font.PLAIN, 16));
         gbc.gridx = 1;
         gbc.gridy = 1;
         gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtIdentifiant, gbc);
 
-       
         // Champ Mot de passe
         JLabel lblMotDePasse = new JLabel("Mot de passe :");
-        lblMotDePasse.setFont(new Font("Sans Serif", Font.PLAIN, 18));
         lblMotDePasse.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -74,12 +59,10 @@ public class ConnexionView extends JFrame {
         mainPanel.add(lblMotDePasse, gbc);
 
         JPasswordField txtMotDePasse = new JPasswordField(20);
-        txtMotDePasse.setFont(new Font("Sans Serif", Font.PLAIN, 16));
         gbc.gridx = 1;
         gbc.gridy = 3;
         gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtMotDePasse, gbc);
-      
 
         // Boutons
         JPanel buttonPanel = new JPanel();
@@ -87,26 +70,18 @@ public class ConnexionView extends JFrame {
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
-        btnAnnuler.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                // Dispose the second window (close it)
-                dispose();
-            }
-        });
-        btnAnnuler.setBackground(Color.RED);
-        btnAnnuler.setForeground(Color.WHITE);
-        btnAnnuler.setFont(new Font("Sans Serif", Font.PLAIN, 16));
+        btnAnnuler.addActionListener(e -> dispose());  // Ferme uniquement la fenêtre
+        btnAnnuler.setFont(customFont);  // Appliquer la police cohérente
 
         JButton btnSinscrire = new JButton("S'inscrire");
-        btnSinscrire.setBackground(Color.GRAY);
-        btnSinscrire.setForeground(Color.WHITE);
-        btnSinscrire.setFont(new Font("Sans Serif", Font.PLAIN, 16));
+        btnSinscrire.setFont(customFont);  // Appliquer la police cohérente
+        btnSinscrire.addActionListener(e -> {
+            dispose();  // Fermer la fenêtre de connexion
+            SwingUtilities.invokeLater(InscriptionView::new);  // Ouvrir la fenêtre d'inscription
+        });
 
         JButton btnValider = new JButton("Valider");
-        btnValider.setBackground(Color.GREEN);
-        btnValider.setForeground(Color.WHITE);
-        btnValider.setFont(new Font("Sans Serif", Font.PLAIN, 16));
+        btnValider.setFont(customFont);  // Appliquer la police cohérente
 
         buttonPanel.add(btnAnnuler);
         buttonPanel.add(btnSinscrire);
@@ -124,7 +99,4 @@ public class ConnexionView extends JFrame {
         // Rendre la fenêtre visible
         setVisible(true);
     }
-
 }
-
-

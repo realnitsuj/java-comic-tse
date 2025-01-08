@@ -4,10 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class Info11Application {
+public class BooterSpring {
 
     public static void main(String[] args) {
-        SpringApplication.run(Info11Application.class, args);
+        SpringApplication.run(BooterSpring.class, args); // Démarre Spring Boot
     }
-
 }

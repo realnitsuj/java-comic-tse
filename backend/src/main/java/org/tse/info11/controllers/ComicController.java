@@ -1,28 +1,50 @@
 package org.tse.info11.controllers;
 
+import com.google.gson.Gson;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.tse.info11.domain.Comic;
 import org.tse.info11.service.comic.ComicService;
 import org.tse.info11.comicvineapi.ComicSearcher;
 
 import com.google.gson.JsonArray;
-
-import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/comics") // Base path commune
+@RequestMapping("/comics")
 public class ComicController {
 
     @Autowired
     private ComicService comicService;
 
     @Autowired
-    private ComicSearcher comicSearcher; // Injection de dépendance pour les recherches externes
+    private ComicSearcher comicSearcher;
 
-    // === CRUD pour votre base de données ===
+    @GetMapping("/search")
+    public ResponseEntity<List<Map<String, Object>>> searchComics(@RequestParam String query, @RequestParam String type) {
+        try {
+            JsonArray results = comicSearcher.fetchDetails(query, type);
+
+            if (results.size() == 0) {
+                return ResponseEntity.notFound().build();
+            }
+
+            List<Map<String, Object>> resultList = new ArrayList<>();
+            results.forEach(jsonElement -> {
+                Map<String, Object> map = new Gson().fromJson(jsonElement.getAsJsonObject(), Map.class);
+                resultList.add(map);
+            });
+
+            return ResponseEntity.ok(resultList);
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
 
     @GetMapping
     public List<Comic> getComics() {
@@ -31,31 +53,25 @@ public class ComicController {
 
     @GetMapping("/{id}")
     @Transactional
-    public Comic findComic(@PathVariable Long id) {
-        SimpleDateFormat customDateFormat = new SimpleDateFormat("yyyy-MM-dd");
-
-        Comic retrievedComic = comicService.findComicById(id);
-
-        Comic comicToReturn = new Comic();
-        comicToReturn.setDescription(retrievedComic.getDescription());
-        comicToReturn.setTitle(retrievedComic.getTitle());
-        comicToReturn.setCoverImage(retrievedComic.getCoverImage());
-        comicToReturn.setPublishDate(retrievedComic.getPublishDate());
-        comicToReturn.setIsbn(retrievedComic.getIsbn());
-        comicToReturn.setId(retrievedComic.getId());
-
-        return comicToReturn;
+    public ResponseEntity<?> findComic(@PathVariable Long id) {
+        try {
+            Comic retrievedComic = comicService.findComicById(id);
+            if (retrievedComic == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(retrievedComic);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Erreur interne.");
+        }
     }
 
     @PostMapping
-    public Comic createComic(@RequestBody Comic comic) {
-        return comicService.createComic(comic);
+    public ResponseEntity<?> createComic(@RequestBody Comic comic) {
+        try {
+            Comic createdComic = comicService.createComic(comic);
+            return ResponseEntity.status(201).body(createdComic);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Erreur lors de la création du comic.");
+        }
     }
-
-    // === Recherches via l'API externe ===
-    @GetMapping("/search")
-    public JsonArray searchComics(@RequestParam String query, @RequestParam String type) {
-        return comicSearcher.fetchDetails(query, type);
-    }
-
 }
