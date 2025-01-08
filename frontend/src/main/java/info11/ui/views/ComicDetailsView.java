@@ -6,6 +6,9 @@ import java.util.Map;
 
 public class ComicDetailsView extends JFrame {
 
+    private JPanel loadingPanel;  // Panneau de chargement
+    private JPanel mainPanel;  // Panneau principal des détails
+
     public ComicDetailsView(Map<String, Object> comicData) {
         setTitle("Détails du Comic : " + comicData.getOrDefault("name", "Inconnu"));
         setSize(600, 600);
@@ -15,11 +18,49 @@ public class ComicDetailsView extends JFrame {
         // Couleur principale pour un affichage agréable
         Color primaryColor = new Color(50, 50, 50);
 
-        JPanel mainPanel = new JPanel();
+        mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
         mainPanel.setBackground(primaryColor);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
+        // Panneau de chargement
+        loadingPanel = new JPanel();
+        loadingPanel.setBackground(new Color(0, 0, 0, 150));
+        loadingPanel.setLayout(new GridBagLayout());
+        JLabel loadingLabel = new JLabel("Chargement...");
+        loadingLabel.setFont(new Font("Sans Serif", Font.BOLD, 24));
+        loadingLabel.setForeground(Color.WHITE);
+        loadingPanel.add(loadingLabel);
+
+        getContentPane().add(loadingPanel, BorderLayout.CENTER);
+        setVisible(true);
+
+        // Charger les détails après une petite attente pour afficher le chargement
+        new Timer(10, e -> {
+            ((Timer) e.getSource()).stop();
+            new SwingWorker<Void, Void>() {
+                @Override
+                protected Void doInBackground() {
+                    try {
+                        Thread.sleep(100);  // Simulation d'un petit délai
+                    } catch (InterruptedException ignored) {
+                    }
+                    createDetailsView(comicData);
+                    return null;
+                }
+
+                @Override
+                protected void done() {
+                    getContentPane().remove(loadingPanel);
+                    getContentPane().add(mainPanel, BorderLayout.CENTER);
+                    revalidate();
+                    repaint();
+                }
+            }.execute();
+        }).start();
+    }
+
+    private void createDetailsView(Map<String, Object> comicData) {
         // Affichage de l'image
         JLabel imageLabel = new JLabel();
         imageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -43,9 +84,6 @@ public class ComicDetailsView extends JFrame {
         scrollPane.setPreferredSize(new Dimension(550, 300));
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);  // Évite le dépassement horizontal
         mainPanel.add(scrollPane);
-
-        add(mainPanel);
-        setVisible(true);
     }
 
     /**
