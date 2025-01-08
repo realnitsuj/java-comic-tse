@@ -24,6 +24,7 @@ public class Application extends JFrame {
     private Sidebar sidebar = new Sidebar(primary, customFont);
     private JScrollPane scrollPane;
     private JPanel comicsPanel;
+    private JPanel loadingPanel;  // Nouveau panneau de chargement
 
     private final int COLUMNS = 4;  // Nombre de colonnes fixes
     private final int SCROLLBAR_WIDTH = 12;
@@ -77,15 +78,60 @@ public class Application extends JFrame {
      * Affiche la liste des comics sous forme de vignettes, ou l'écran d'accueil si la liste est vide.
      */
     public void afficherComics(List<ComicMinia> comics) {
-        if (comics == null) {
-            // Si comics est null, on réinitialise la liste à vide pour afficher la page d'accueil
-            this.allComics = new ArrayList<>();
-            currentPage = 0;  // Réinitialiser la page actuelle
-        } else {
-            this.allComics = comics;
-            currentPage = 0;  // Réinitialise à la première page
-        }
+        SwingUtilities.invokeLater(() -> {
+            showLoading();  // Affiche immédiatement le panneau de chargement
+            content.paintImmediately(content.getBounds());  // Force le rendu immédiat pour afficher le chargement instantanément
+        });
 
+        new Timer(10, e -> {  // Très court délai pour lancer l'affichage
+            ((Timer) e.getSource()).stop();
+            new SwingWorker<List<ComicMinia>, Void>() {
+                @Override
+                protected List<ComicMinia> doInBackground() {
+                    if (comics == null) {
+                        return new ArrayList<>();
+                    } else {
+                        return comics;
+                    }
+                }
+
+                @Override
+                protected void done() {
+                    try {
+                        allComics = get();
+                        currentPage = 0;  // Réinitialise la page actuelle
+                    } catch (Exception ignored) {
+                    }
+                    hideLoading();  // Masquer le chargement une fois la récupération terminée
+                    refreshContent();
+                }
+            }.execute();
+        }).start();
+    }
+
+    private void showLoading() {
+        if (loadingPanel == null) {
+            loadingPanel = new JPanel();
+            loadingPanel.setBackground(new Color(0, 0, 0, 150));  // Fond semi-transparent
+            loadingPanel.setLayout(new GridBagLayout());
+            JLabel loadingLabel = new JLabel("Chargement...");
+            loadingLabel.setFont(customFont.deriveFont(30f));
+            loadingLabel.setForeground(Color.WHITE);
+            loadingPanel.add(loadingLabel);
+        }
+        content.removeAll();
+        content.add(loadingPanel, BorderLayout.CENTER);
+        content.revalidate();
+        content.repaint();
+    }
+
+    private void hideLoading() {
+        content.remove(loadingPanel);
+        content.revalidate();
+        content.repaint();
+    }
+
+    private void refreshContent() {
         content.removeAll();
 
         if (allComics.isEmpty()) {
@@ -117,7 +163,6 @@ public class Application extends JFrame {
         content.revalidate();
         content.repaint();
     }
-
 
     /**
      * Crée un panneau de pagination avec les boutons "Précédent" et "Suivant".

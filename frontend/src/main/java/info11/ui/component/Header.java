@@ -152,10 +152,6 @@ public class Header extends JPanel {
 		add(panelDroite);
 	}
 
-	// -------------------------------------------------------------------------
-	// Méthodes utilitaires et recherche
-	// -------------------------------------------------------------------------
-
 	public void setParentApp(Application application) {
 		this.parentApplication = application;
 	}
