@@ -17,77 +17,147 @@ public class Application extends JFrame {
     private String nom = "ComicTrack";
     private Color primary = new Color(109, 49, 162);  // Fond mauve
     private Font customFont = new Font("Sans Serif", Font.PLAIN, 25);
-    private JPanel content = new JPanel(new BorderLayout());  // Panneau central contenant le scrollPane et les vignettes
-    private Header header = new Header(nom, primary, customFont);  // Barre de recherche
-    private Sidebar sidebar = new Sidebar(primary, customFont);  // Menu latéral
-    private JScrollPane scrollPane;  // ScrollPane contenant les vignettes
-    private JPanel comicsPanel;  // Panneau contenant les vignettes
+
+    // Panneau principal au centre (celui qui affiche soit l'accueil soit la grille)
+    private JPanel content = new JPanel(new BorderLayout());
+
+    // Barre de recherche (Header)
+    private Header header = new Header(nom, primary, customFont);
+    // Menu latéral (Sidebar)
+    private Sidebar sidebar = new Sidebar(primary, customFont);
+
+    // ScrollPane contenant le panneau de vignettes
+    private JScrollPane scrollPane;
+    // Panneau contenant les vignettes de comics
+    private JPanel comicsPanel;
 
     private final int COLUMNS = 4;  // Nombre de colonnes fixes
+    private final int SCROLLBAR_WIDTH = 12;
 
     public Application(ConfigurableApplicationContext context) {
         setName(this.nom);
         setLayout(new BorderLayout());
 
-        // Panneau pour les vignettes
+        // Panneau pour les vignettes (4 colonnes)
         comicsPanel = new JPanel(new GridLayout(0, COLUMNS, 10, 10));
         comicsPanel.setBackground(primary);
 
-        // ScrollPane pour les vignettes
-        scrollPane = new JScrollPane(comicsPanel,
+        // ScrollPane pour scroller les vignettes
+        scrollPane = new JScrollPane(
+                comicsPanel,
                 JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
         scrollPane.setBorder(null);  // Pas de bordure autour de la scrollbar
         scrollPane.getVerticalScrollBar().setUnitIncrement(30);  // Défilement fluide
 
-        // Affinage de la scrollbar
-        UIManager.put("ScrollBar.width", 12);  // Largeur affinée de la scrollbar
-        scrollPane.getVerticalScrollBar().setPreferredSize(new Dimension(12, Integer.MAX_VALUE));
+        // Largeur affinée de la scrollbar
+        UIManager.put("ScrollBar.width", SCROLLBAR_WIDTH);
+        scrollPane.getVerticalScrollBar().setPreferredSize(new Dimension(SCROLLBAR_WIDTH, Integer.MAX_VALUE));
 
-        // Ajouter le scrollPane directement DANS le content
+        // Le contentPanel a un padding noir sur la droite et en bas
         content.setBackground(primary);
-        content.setBorder(new MatteBorder(0, 10, 10, 10, Color.BLACK));  // Bordure noire fine : 10px à droite et en bas
-        content.add(scrollPane, BorderLayout.CENTER);  // La scrollbar est bien dans le content
+        content.setBorder(new MatteBorder(0, 10, 10, 10, Color.BLACK));
 
-        // Ajouter une bordure noire à gauche et en bas de la Sidebar
-        sidebar.setBorder(new MatteBorder(0, 10, 10, 0, Color.BLACK));  // Bordure noire de 10px à gauche et en bas
+        // On n'ajoute PAS immédiatement scrollPane => car on veut décider
+        // d'afficher l'écran d'accueil si pas de comics.
+
+        // Bordure noire à gauche et en bas de la Sidebar
+        sidebar.setBorder(new MatteBorder(0, 10, 10, 0, Color.BLACK));
 
         add(header, BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
-        add(content, BorderLayout.CENTER);  // Ajouter le content (qui contient le scrollPane) au centre
+        add(content, BorderLayout.CENTER);  // On place le content
 
-        header.setParentApp(this);  // Relier le Header à la fenêtre principale
+        header.setParentApp(this);  // Permet au Header de ré-injecter les résultats de recherche ici
 
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setVisible(true);
+
+        // Au démarrage, on affiche l’écran d’accueil (puisqu'aucun comics n'est encore chargé)
+        afficherComics(null);
     }
 
     /**
-     * Affiche la liste des comics sous forme de vignettes dans le panneau central.
-     *
-     * @param comics La liste des vignettes `ComicMinia` à afficher.
+     * Affiche la liste des comics sous forme de vignettes, ou l'écran d'accueil si la liste est vide/nulle.
      */
     public void afficherComics(List<ComicMinia> comics) {
-        comicsPanel.removeAll();  // Supprimer les anciens résultats
-        int totalComics = comics.size();
-        int placeholders = (COLUMNS - (totalComics % COLUMNS)) % COLUMNS;  // Cases vides pour compléter la ligne
+        // On supprime tout le contenu existant du panneau central
+        content.removeAll();
 
-        for (ComicMinia comic : comics) {
-            comicsPanel.add(comic);
+        // Cas 1 : pas de comics => écran d’accueil
+        if (comics == null || comics.isEmpty()) {
+            content.add(creerEcranAccueil(), BorderLayout.CENTER);
+        }
+        // Cas 2 : on a des comics => affichage de la grille
+        else {
+            // On remet le scrollPane dans le content
+            content.add(scrollPane, BorderLayout.CENTER);
+
+            // On vide le panneau de comics, puis on y ajoute
+            comicsPanel.removeAll();
+            int totalComics = comics.size();
+            int placeholders = (COLUMNS - (totalComics % COLUMNS)) % COLUMNS;  // Cases vides pour compléter la ligne
+
+            // Ajout de chaque ComicMinia
+            for (ComicMinia comic : comics) {
+                comicsPanel.add(comic);
+            }
+            // Placeholders pour compléter la grille (alignement)
+            for (int i = 0; i < placeholders; i++) {
+                JPanel emptyPanel = new JPanel();
+                emptyPanel.setPreferredSize(new Dimension(200, 350));
+                emptyPanel.setOpaque(false);
+                comicsPanel.add(emptyPanel);
+            }
+            comicsPanel.revalidate();
+            comicsPanel.repaint();
         }
 
-        // Ajouter des "placeholders" invisibles pour compléter la ligne
-        for (int i = 0; i < placeholders; i++) {
-            JPanel emptyPanel = new JPanel();  // Panel vide pour remplir la grille
-            emptyPanel.setPreferredSize(new Dimension(200, 350));  // Taille identique à une vignette normale
-            emptyPanel.setOpaque(false);  // Invisible
-            comicsPanel.add(emptyPanel);
-        }
+        // On rafraîchit le content
+        content.revalidate();
+        content.repaint();
+    }
 
-        comicsPanel.revalidate();  // Re-valider pour rafraîchir l'affichage
-        comicsPanel.repaint();
+    /**
+     * Crée un écran d’accueil qui affiche un logo au-dessus
+     * puis un texte "Bienvenue !" au centre de la page.
+     */
+    private JPanel creerEcranAccueil() {
+        // Panneau central (BoxLayout vertical)
+        JPanel accueilPanel = new JPanel();
+        accueilPanel.setBackground(primary);
+        accueilPanel.setLayout(new BoxLayout(accueilPanel, BoxLayout.Y_AXIS));
+
+        // Logo (à adapter selon le chemin de l’image)
+        // Ex : /img/logo.png si vous le placez dans src/main/resources/img/
+        ImageIcon logoIcon = null;
+        try {
+            logoIcon = new ImageIcon(getClass().getResource("component/img/logo.png"));
+        } catch (Exception e) {
+            System.err.println("Logo introuvable, vérifiez le chemin : " + e.getMessage());
+        }
+        JLabel logoLabel = new JLabel(logoIcon);
+        logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Texte "Bienvenue !"
+        JLabel welcomeLabel = new JLabel("Bienvenue !");
+        welcomeLabel.setFont(customFont.deriveFont(36f));
+        welcomeLabel.setForeground(Color.WHITE);
+        welcomeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // On espace verticalement
+        accueilPanel.add(Box.createVerticalGlue());
+        if (logoIcon != null) {
+            accueilPanel.add(logoLabel);
+            accueilPanel.add(Box.createVerticalStrut(20));
+        }
+        accueilPanel.add(welcomeLabel);
+        accueilPanel.add(Box.createVerticalGlue());
+
+        return accueilPanel;
     }
 
     /**

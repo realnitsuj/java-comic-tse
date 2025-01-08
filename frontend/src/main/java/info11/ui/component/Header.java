@@ -7,6 +7,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import src.main.java.info11.net.HttpClient;
 import src.main.java.info11.ui.Application;
+import src.main.java.info11.ui.views.ConnexionView;
+import src.main.java.info11.ui.views.InscriptionView;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
@@ -66,6 +68,14 @@ public class Header extends JPanel {
 		// Actions
 		boutonRecherche.addActionListener(e -> effectuerRecherche());
 		recherche.addActionListener(e -> effectuerRecherche());
+
+		seConnecter.addActionListener(e -> {
+			SwingUtilities.invokeLater(() -> new ConnexionView());  // Ouvre la fenêtre de Connexion
+		});
+
+		sInscrire.addActionListener(e -> {
+			SwingUtilities.invokeLater(() -> new InscriptionView());  // Ouvre la fenêtre d'Inscription
+		});
 
 		// Layout en X
 		setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
