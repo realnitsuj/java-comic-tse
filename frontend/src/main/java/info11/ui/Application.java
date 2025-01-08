@@ -63,7 +63,7 @@ public class Application extends JFrame {
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
 
-        header.setParentApp(this);
+        header.setParentApp(this);  // Permet au Header de pouvoir appeler afficherComics()
 
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -77,14 +77,19 @@ public class Application extends JFrame {
      * Affiche la liste des comics sous forme de vignettes, ou l'écran d'accueil si la liste est vide.
      */
     public void afficherComics(List<ComicMinia> comics) {
-        if (comics != null) {
+        if (comics == null) {
+            // Si comics est null, on réinitialise la liste à vide pour afficher la page d'accueil
+            this.allComics = new ArrayList<>();
+            currentPage = 0;  // Réinitialiser la page actuelle
+        } else {
             this.allComics = comics;
             currentPage = 0;  // Réinitialise à la première page
         }
 
         content.removeAll();
 
-        if (allComics == null || allComics.isEmpty()) {
+        if (allComics.isEmpty()) {
+            // Affichage de la page d'accueil si la liste est vide
             content.add(creerEcranAccueil(), BorderLayout.CENTER);
         } else {
             int start = currentPage * itemsPerPage;
@@ -112,6 +117,7 @@ public class Application extends JFrame {
         content.revalidate();
         content.repaint();
     }
+
 
     /**
      * Crée un panneau de pagination avec les boutons "Précédent" et "Suivant".

@@ -1,11 +1,6 @@
 package src.main.java.info11.ui.component;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import src.main.java.info11.net.HttpClient;
+import com.google.gson.*;
 import src.main.java.info11.ui.Application;
 import src.main.java.info11.ui.views.ConnexionView;
 import src.main.java.info11.ui.views.InscriptionView;
@@ -65,7 +60,13 @@ public class Header extends JPanel {
 		styleGreyButton(sInscrire);
 		stylePurpleButton(seConnecter);
 
-		// Actions
+		// ActionListener pour ramener à la page d'accueil
+		accueil.addActionListener(e -> {
+			if (parentApplication != null) {
+				parentApplication.afficherComics(null);  // Affiche la page d'accueil
+			}
+		});
+
 		boutonRecherche.addActionListener(e -> effectuerRecherche());
 		recherche.addActionListener(e -> effectuerRecherche());
 
@@ -152,7 +153,7 @@ public class Header extends JPanel {
 	}
 
 	// -------------------------------------------------------------------------
-	// Méthodes utilitaires et recherche (inchangées)
+	// Méthodes utilitaires et recherche
 	// -------------------------------------------------------------------------
 
 	public void setParentApp(Application application) {
@@ -176,7 +177,7 @@ public class Header extends JPanel {
 
 				try {
 					String url = "http://localhost:8080/comics/search?query=" + query + "&type=" + endpointType;
-					String response = HttpClient.sendGet(url);
+					String response = src.main.java.info11.net.HttpClient.sendGet(url);
 
 					JsonArray jsonArray = JsonParser.parseString(response).getAsJsonArray();
 					List<ComicMinia> comics = new ArrayList<>();
