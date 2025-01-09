@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import backend.domain.Comic;
 import backend.service.comic.ComicService;
-import backend.comicvineapi.ComicSearcher;
+import backend.dao.ComicSearcher;
 
 import com.google.gson.JsonArray;
 import java.util.ArrayList;
