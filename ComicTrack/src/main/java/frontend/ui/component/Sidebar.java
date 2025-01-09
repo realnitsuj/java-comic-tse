@@ -8,7 +8,7 @@ public class Sidebar extends JPanel {
 	private final Color TEXT_COLOR = Color.WHITE;
 
 	public Sidebar(Color background, Font customFont) {
-		String[] categories = {"À acheter", "À lire", "En cours", "Lu"};
+		String[] categories = {"Favoris", "À acheter", "À lire", "En cours", "Lu"};
 		Font sidebarFont = customFont.deriveFont(16f);  // Police réduite
 
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
