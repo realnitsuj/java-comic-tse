@@ -1,11 +1,13 @@
 package frontend.ui;
 
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.ConfigurableApplicationContext;
-import backend.BooterSpring;
 import frontend.ui.component.ComicMinia;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import javax.swing.*;
 import javax.swing.border.MatteBorder;
@@ -13,6 +15,9 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@SpringBootApplication(scanBasePackages = {"backend"})
+@EntityScan(basePackages = {"backend.domain"})  // Scanne le package contenant les entités
+@EnableJpaRepositories(basePackages = {"backend.dao"})
 public class Application extends JFrame {
 
     private String nom = "ComicTrack";
@@ -234,7 +239,6 @@ public class Application extends JFrame {
      * Point d'entrée principal de l'application.
      */
     public static void main(String[] args) {
-        ConfigurableApplicationContext context = SpringApplication.run(BooterSpring.class, args);
-        SwingUtilities.invokeLater(() -> new Application(context));
+        SpringApplication.run(Application.class, args);
     }
 }
