@@ -69,18 +69,16 @@ public class ConnexionView extends JFrame {
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
-        btnAnnuler.addActionListener(e -> dispose());  // Ferme uniquement la fenêtre
         btnAnnuler.setFont(customFont);  // Appliquer la police cohérente
+        btnAnnuler.addActionListener(Listener::clicAnnuler);
 
         JButton btnSinscrire = new JButton("S'inscrire");
         btnSinscrire.setFont(customFont);  // Appliquer la police cohérente
-        btnSinscrire.addActionListener(e -> {
-            dispose();  // Fermer la fenêtre de connexion
-            SwingUtilities.invokeLater(InscriptionView::new);  // Ouvrir la fenêtre d'inscription
-        });
+        btnSinscrire.addActionListener(Listener::clicSinscrire);
 
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);  // Appliquer la police cohérente
+        btnValider.addActionListener(e -> Listener.clicValiderConnexion(txtIdentifiant, txtMotDePasse));
 
         buttonPanel.add(btnAnnuler);
         buttonPanel.add(btnSinscrire);
