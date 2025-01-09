@@ -10,8 +10,12 @@ import java.util.List;
 @Service
 public class ComicServiceImpl implements ComicService {
 
-    @Autowired
-    private ComicRepository comicRepository;
+    private final ComicRepository comicRepository;
+
+    // Injection par constructeur
+    public ComicServiceImpl(ComicRepository comicRepository) {
+        this.comicRepository = comicRepository;
+    }
 
     @Override
     public List<Comic> findAllComics() {
@@ -28,3 +32,4 @@ public class ComicServiceImpl implements ComicService {
         return this.comicRepository.save(comic);
     }
 }
+

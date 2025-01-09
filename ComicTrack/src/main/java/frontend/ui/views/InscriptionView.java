@@ -69,18 +69,16 @@ public class InscriptionView extends JFrame {
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
-        btnAnnuler.addActionListener(e -> dispose());  // Ferme uniquement la fenêtre
         btnAnnuler.setFont(customFont);  // Appliquer la police cohérente
+        btnAnnuler.addActionListener(Listener::clicAnnuler);
 
         JButton btnSeConnecter = new JButton("Se connecter");
         btnSeConnecter.setFont(customFont);  // Appliquer la police cohérente
-        btnSeConnecter.addActionListener(e -> {
-            dispose();  // Fermer la fenêtre d'inscription
-            SwingUtilities.invokeLater(ConnexionView::new);  // Ouvrir la fenêtre de connexion
-        });
+        btnSeConnecter.addActionListener(Listener::clicSeConnecter);
 
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);  // Appliquer la police cohérente
+        btnValider.addActionListener(e -> Listener.clicValiderInscription(txtIdentifiant, txtMotDePasse));
 
         buttonPanel.add(btnAnnuler);
         buttonPanel.add(btnSeConnecter);
