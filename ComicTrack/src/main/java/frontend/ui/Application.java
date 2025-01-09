@@ -33,6 +33,8 @@ public class Application extends JFrame {
     private int currentPage = 0;  // Page actuelle
     private final int itemsPerPage = 12;  // Nombre d'items par page
     private List<ComicMinia> allComics = new ArrayList<>();  // Liste complète des résultats
+    
+    private boolean connected = false;	// statut de connexion
 
     public Application(ConfigurableApplicationContext context) {
         setName(this.nom);
@@ -63,7 +65,9 @@ public class Application extends JFrame {
         add(header, BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
-
+        
+        sidebar.setVisible(connected);	// Considère l'état de connexion par défaut
+        
         header.setParentApp(this);  // Permet au Header de pouvoir appeler afficherComics()
 
         pack();
@@ -229,6 +233,18 @@ public class Application extends JFrame {
 
         return accueilPanel;
     }
+    
+    /**
+     * Permet de commuter l'état de connexion de l'application
+     */
+    public void commuteConnection() {
+		sidebar.setVisible(!connected);
+		connected = !connected;
+	}
+    
+    public Boolean getConnection() {
+		return connected;
+	}
 
     /**
      * Point d'entrée principal de l'application.
