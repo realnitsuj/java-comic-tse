@@ -171,6 +171,9 @@ public class Application extends JFrame {
         JPanel paginationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         paginationPanel.setBackground(primary);
 
+        int totalPage = 1 + allComics.size() / itemsPerPage;
+        JLabel pageNumber = new JLabel(currentPage + 1 + " / " + totalPage, JLabel.CENTER);
+        pageNumber.setForeground(Color.white);
         JButton prevButton = new JButton("Précédent");
         JButton nextButton = new JButton("Suivant");
 
@@ -188,6 +191,7 @@ public class Application extends JFrame {
         });
 
         paginationPanel.add(prevButton);
+        paginationPanel.add(pageNumber);
         paginationPanel.add(nextButton);
 
         return paginationPanel;
