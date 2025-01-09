@@ -1,4 +1,4 @@
-package backend.comicvineapi;
+package backend.dao;
 
 import com.google.gson.JsonArray;
 import org.springframework.stereotype.Service;
@@ -31,6 +31,9 @@ public class ComicSearcher {
                     allResults.addAll(comicVineApi.searchComicsByTitle(query).getAsJsonArray("results"));
                     allResults.addAll(comicVineApi.searchPublisherByName(query).getAsJsonArray("results"));
                     return allResults;
+
+                case "recommendations":
+                    return comicVineApi.getLatestVolumes().getAsJsonArray("results");
 
                 default:
                     throw new IllegalArgumentException("Type de recherche invalide : " + searchType);
