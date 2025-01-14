@@ -1,35 +1,33 @@
 package frontend.ui;
 
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.beans.factory.annotation.Autowired;
+import backend.dao.ComicSearcher;
 import frontend.ui.component.ComicMinia;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
-import backend.dao.ComicSearcher;
 
 import javax.swing.*;
-import javax.swing.border.MatteBorder;
 import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.util.Map;
 
 /**
- * Classe principale de l'application Swing,
- * avec un unique constructeur pour être lancé via Spring Boot (ComicSearcher injecté).
- * La sidebar n'est affichée que si "connected = true".
+ * Classe principale de l'application Swing avec intégration Spring Boot.
  */
-@SpringBootApplication(scanBasePackages = {"backend"})
+@SpringBootApplication(scanBasePackages = {"backend", "frontend.ui"})
 @EntityScan(basePackages = {"backend.domain"})
 @EnableJpaRepositories(basePackages = {"backend.dao"})
-public class Application extends JFrame {
+public class Application extends JFrame implements CommandLineRunner {
 
     private String nom = "ComicTrack";
     private Color primary = new Color(109, 49, 162);  // Fond mauve
@@ -62,14 +60,12 @@ public class Application extends JFrame {
 
     /**
      * Constructeur unique : lancé par Spring Boot.
-     * Récupère ComicSearcher via le contexte Spring,
-     * puis initialise toute l'interface Swing.
      */
-    public Application(ConfigurableApplicationContext context) {
-        // Récupération du Bean ComicSearcher (optionnel si vous l'utilisez)
-        this.comicSearcher = context.getBean(ComicSearcher.class);
+    @Autowired
+    public Application(ComicSearcher comicSearcher) {
+        this.comicSearcher = comicSearcher;
 
-        // Configuration de la JFrame
+        // Configuration de la JFrame (sans la rendre visible ici)
         setName(this.nom);
         setLayout(new BorderLayout());
 
@@ -94,10 +90,10 @@ public class Application extends JFrame {
 
         // Configuration du panel central
         content.setBackground(primary);
-        content.setBorder(new MatteBorder(0, 10, 10, 10, Color.BLACK));
+        content.setBorder(BorderFactory.createMatteBorder(0, 10, 10, 10, Color.BLACK));
 
         // Configuration de la sidebar
-        sidebar.setBorder(new MatteBorder(0, 10, 10, 0, Color.BLACK));
+        sidebar.setBorder(BorderFactory.createMatteBorder(0, 10, 10, 0, Color.BLACK));
         sidebar.setVisible(connected); // Affiche ou non la sidebar en fonction de 'connected'
 
         // Placement global
@@ -108,22 +104,22 @@ public class Application extends JFrame {
         // On passe l'instance d'Application au Header
         header.setParentApp(this);
 
-        // Configuration finale de la fenêtre
+        // Configuration finale de la fenêtre (sans la rendre visible ici)
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
-        setVisible(true);
-
-        // Écran d'accueil (ou liste de comics par défaut)
-        afficherComics(null);
     }
 
     /**
-     * Méthode main (point d'entrée) pour lancer l'appli via Spring Boot.
+     * Méthode run() de CommandLineRunner, lancée après le démarrage de Spring Boot.
      */
-    public static void main(String[] args) {
-        ConfigurableApplicationContext ctx = SpringApplication.run(Application.class, args);
-        new Application(ctx);
+    @Override
+    public void run(String... args) {
+        SwingUtilities.invokeLater(() -> {
+            setVisible(true);
+            // Écran d'accueil (ou liste de comics par défaut)
+            afficherComics(null);
+        });
     }
 
     /**
@@ -367,7 +363,7 @@ public class Application extends JFrame {
                                 ? jsonObject.getAsJsonObject("image").get("original_url").getAsString()
                                 : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
 
-                        Map<String, Object> comicData = Map.of("name", title, "coverUrl", coverUrl);
+                        Map<String, Object> comicData = Map.of("name", title, "image", jsonObject.get("image"));
                         comics.add(new ComicMinia(title, coverUrl, false, comicData));
                     }
                 } catch (Exception e) {
@@ -411,5 +407,12 @@ public class Application extends JFrame {
 
     public boolean isConnected() {
         return connected;
+    }
+
+    /**
+     * Point d'entrée principal de l'application.
+     */
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
     }
 }
