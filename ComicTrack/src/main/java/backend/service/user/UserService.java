@@ -1,12 +1,7 @@
 package backend.service.user;
 
-import backend.domain.User;
-
 public interface UserService {
-
-    User addUser(String identifiant, String motDePasse);
-
     boolean userExists(String identifiant);
-
+    void addUser(String identifiant, String motDePasse);
     boolean validateUser(String identifiant, String motDePasse);
 }

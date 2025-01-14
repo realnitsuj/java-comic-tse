@@ -1,37 +1,72 @@
 package backend.controllers;
 
-import backend.domain.User;
 import backend.service.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/auth")
 public class AuthController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
-    @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestParam String identifiant,
-                                      @RequestParam String motDePasse) {
-        if (userService.userExists(identifiant)) {
-            return ResponseEntity.badRequest().body("L'identifiant existe déjà !");
-        }
-        userService.addUser(identifiant, motDePasse);
-        return ResponseEntity.ok("Inscription réussie");
+    @Autowired // Injection via le constructeur
+    public AuthController(UserService userService) {
+        this.userService = userService;
     }
 
+    /**
+     * Endpoint pour l'inscription des utilisateurs.
+     *
+     * @param identifiant L'identifiant de l'utilisateur.
+     * @param motDePasse  Le mot de passe de l'utilisateur.
+     * @return Une réponse JSON avec le statut et le message.
+     */
+    @PostMapping("/register")
+    public ResponseEntity<Map<String, String>> register(@RequestParam String identifiant,
+                                                        @RequestParam String motDePasse) {
+        Map<String, String> response = new HashMap<>();
+
+        if (userService.userExists(identifiant)) {
+            response.put("status", "error");
+            response.put("message", "L'identifiant existe déjà !");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        userService.addUser(identifiant, motDePasse);
+        response.put("status", "OK");
+        response.put("message", "Inscription réussie");
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Endpoint pour la connexion des utilisateurs.
+     *
+     * @param identifiant L'identifiant de l'utilisateur.
+     * @param motDePasse  Le mot de passe de l'utilisateur.
+     * @return Une réponse JSON avec le statut et le message.
+     */
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestParam String identifiant,
-                                   @RequestParam String motDePasse) {
+    public ResponseEntity<Map<String, String>> login(@RequestParam String identifiant,
+                                                     @RequestParam String motDePasse) {
+        Map<String, String> response = new HashMap<>();
+
         if (!userService.userExists(identifiant)) {
-            return ResponseEntity.status(404).body("Utilisateur inexistant");
+            response.put("status", "error");
+            response.put("message", "Utilisateur inexistant");
+            return ResponseEntity.status(404).body(response);
         }
+
         if (userService.validateUser(identifiant, motDePasse)) {
-            return ResponseEntity.ok("Connexion réussie");
+            response.put("status", "OK");
+            response.put("message", "Connexion réussie");
+            return ResponseEntity.ok(response);
         }
-        return ResponseEntity.status(401).body("Mot de passe incorrect");
+
+        response.put("status", "error");
+        response.put("message", "Mot de passe incorrect");
+        return ResponseEntity.status(401).body(response);
     }
 }

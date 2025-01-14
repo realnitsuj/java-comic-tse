@@ -1,30 +1,31 @@
 package backend.service.user;
 
-import backend.dao.UserRepository;
 import backend.domain.User;
+import backend.dao.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
 
-    @Autowired
+    @Autowired // Injection via le constructeur
     public UserServiceImpl(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
     @Override
-    public User addUser(String identifiant, String motDePasse) {
-        // TODO : idéalement, il faudrait hasher le mot de passe avant de le stocker
-        User user = new User(identifiant, motDePasse);
-        return userRepository.save(user);
+    public boolean userExists(String identifiant) {
+        return userRepository.existsByIdentifiant(identifiant);
     }
 
     @Override
-    public boolean userExists(String identifiant) {
-        return userRepository.findByIdentifiant(identifiant) != null;
+    @Transactional
+    public void addUser(String identifiant, String motDePasse) {
+        User user = new User(identifiant, motDePasse);
+        userRepository.save(user);
     }
 
     @Override
@@ -33,7 +34,6 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             return false;
         }
-        // TODO : ici aussi, comparez un hash (dans un vrai système)
         return user.getMotDePasse().equals(motDePasse);
     }
 }

@@ -3,21 +3,20 @@ package backend.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "users") // Nom de la table dans la base de données
+@Table(name = "users")
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Utilisation de IDENTITY pour SQLite
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String identifiant; // ex: "username"
+    private String identifiant;
 
-    @Column(nullable = false)
-    private String motDePasse;  // ex: "password"
+    @Column(name = "mot_de_passe", nullable = false)
+    private String motDePasse;
 
-    // (Optionnel) Ajoutez d'autres champs : email, rôle, etc.
-
+    // Constructeurs
     public User() {
     }
 
@@ -26,7 +25,7 @@ public class User {
         this.motDePasse = motDePasse;
     }
 
-    // --- Getters / Setters ---
+    // Getters et Setters
 
     public Long getId() {
         return id;
@@ -47,4 +46,6 @@ public class User {
     public void setMotDePasse(String motDePasse) {
         this.motDePasse = motDePasse;
     }
+
+    // Optionnel : toString, equals, hashCode
 }
