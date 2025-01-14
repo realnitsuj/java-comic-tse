@@ -1,99 +1,109 @@
 package frontend.ui.views;
 
+import frontend.ui.Application;
+import frontend.ui.component.Header;
+
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Fenêtre de Connexion.
+ */
 public class ConnexionView extends JFrame {
-    private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);  // Police cohérente avec la page d'accueil
 
-    public ConnexionView() {
-        // Configuration de la fenêtre principale
+    private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);
+    private final Application mainApp;
+    private JLabel lblMessage; // Ajout du JLabel pour les messages
+
+    public ConnexionView(Application mainApp) {
+        this.mainApp = mainApp;
+
         setTitle("Connexion");
-        setSize(500, 350); // Taille par défaut
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);  // Ferme uniquement cette fenêtre
-        setLocationRelativeTo(null); // Centre la fenêtre
+        setSize(500, 400); // Augmenter la taille pour accueillir le JLabel
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
         setResizable(false);
 
-        // Couleur principale de fond
-        Color primaryColor = new Color(50, 50, 50); // Couleur gris foncé
-
-        // Création du conteneur principal
-        JPanel mainPanel = new JPanel();
+        Color primaryColor = new Color(50, 50, 50);
+        JPanel mainPanel = new JPanel(new GridBagLayout());
         mainPanel.setBackground(primaryColor);
-        mainPanel.setLayout(new GridBagLayout()); // Pour positionner les éléments
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10); // Marges
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Label "Connexion"
-        JLabel lblTitre = new JLabel("Connexion");
-        lblTitre.setFont(customFont.deriveFont(Font.BOLD, 24));
-        lblTitre.setForeground(Color.WHITE);
+        // Titre
+        JLabel lblConnexion = new JLabel("Connexion");
+        lblConnexion.setFont(customFont.deriveFont(Font.BOLD, 24));
+        lblConnexion.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.gridwidth = 2; // Occupe deux colonnes
-        gbc.anchor = GridBagConstraints.CENTER; // Centre le texte
-        mainPanel.add(lblTitre, gbc);
+        gbc.gridwidth = 2;
+        mainPanel.add(lblConnexion, gbc);
 
-        // Champ Nom d'utilisateur
-        JLabel lblIdentifiant = new JLabel("Identifiant :");
+        // Label + champ Identifiant
+        JLabel lblIdentifiant = new JLabel("Identifiant : ");
         lblIdentifiant.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.LINE_END;
         mainPanel.add(lblIdentifiant, gbc);
 
         JTextField txtIdentifiant = new JTextField(20);
         gbc.gridx = 1;
         gbc.gridy = 1;
-        gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtIdentifiant, gbc);
 
-        // Champ Mot de passe
-        JLabel lblMotDePasse = new JLabel("Mot de passe :");
+        // Label + champ Mot de passe
+        JLabel lblMotDePasse = new JLabel("Mot de passe : ");
         lblMotDePasse.setForeground(Color.WHITE);
         gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.anchor = GridBagConstraints.LINE_END;
+        gbc.gridy = 2;
         mainPanel.add(lblMotDePasse, gbc);
 
         JPasswordField txtMotDePasse = new JPasswordField(20);
         gbc.gridx = 1;
-        gbc.gridy = 3;
-        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.gridy = 2;
         mainPanel.add(txtMotDePasse, gbc);
 
+        // Label pour les messages
+        lblMessage = new JLabel(" "); // Initialiser avec un espace pour éviter le saut de ligne
+        lblMessage.setForeground(Color.RED); // Couleur par défaut pour les erreurs
+        lblMessage.setFont(customFont.deriveFont(Font.PLAIN, 14));
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        mainPanel.add(lblMessage, gbc);
+
         // Boutons
-        JPanel buttonPanel = new JPanel();
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(primaryColor);
-        buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
-        btnAnnuler.setFont(customFont);  // Appliquer la police cohérente
-        btnAnnuler.addActionListener(Listener::clicAnnuler);
+        btnAnnuler.setFont(customFont);
+        btnAnnuler.addActionListener(Header.AuthListener::clicAnnuler);
 
         JButton btnSinscrire = new JButton("S'inscrire");
-        btnSinscrire.setFont(customFont);  // Appliquer la police cohérente
-        btnSinscrire.addActionListener(Listener::clicSinscrire);
+        btnSinscrire.setFont(customFont);
+        // On passe e + mainApp (2 paramètres) + lblMessage
+        btnSinscrire.addActionListener(e -> Header.AuthListener.clicSinscrire(e, mainApp));
 
         JButton btnValider = new JButton("Valider");
-        btnValider.setFont(customFont);  // Appliquer la police cohérente
-        btnValider.addActionListener(e -> Listener.clicValiderConnexion(txtIdentifiant, txtMotDePasse));
+        btnValider.setFont(customFont);
+        // On passe le champ identifiant, mot de passe + mainApp + lblMessage
+        btnValider.addActionListener(e ->
+                Header.AuthListener.clicValiderConnexion(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
+        );
 
         buttonPanel.add(btnAnnuler);
         buttonPanel.add(btnSinscrire);
         buttonPanel.add(btnValider);
 
         gbc.gridx = 0;
-        gbc.gridy = 5;
-        gbc.gridwidth = 2; // Les boutons prennent deux colonnes
-        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
         mainPanel.add(buttonPanel, gbc);
 
-        // Ajouter le panel principal à la fenêtre
         add(mainPanel);
-
-        // Rendre la fenêtre visible
         setVisible(true);
     }
 }

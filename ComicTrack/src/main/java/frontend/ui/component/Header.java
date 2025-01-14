@@ -7,6 +7,7 @@ import frontend.ui.views.InscriptionView;
 import javax.swing.*;
 import javax.swing.border.LineBorder;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URLEncoder;
@@ -14,14 +15,18 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import com.google.gson.*;
-import frontend.net.HttpClient;
+import frontend.net.RestHttpClient;
 import java.util.Map;
 
+/**
+ * Barre de navigation en haut de l'interface (header),
+ * contenant le logo, la barre de recherche, les boutons (S'inscrire/Se connecter), etc.
+ */
 public class Header extends JPanel {
 
 	private JTextField recherche;
 	private JComboBox<String> filtres;
-	private Application parentApplication;
+	private Application parentApplication; // <-- On stocke l'instance de l'application
 
 	// Couleurs existantes
 	private final Color GREY_BUTTON_COLOR = new Color(80, 80, 80);
@@ -30,9 +35,16 @@ public class Header extends JPanel {
 	private final Color BUTTON_HOVER_COLOR = new Color(100, 100, 100);
 	private final Color CLICK_COLOR = new Color(70, 70, 70);
 
+	/**
+	 * Constructeur du Header.
+	 * @param titre Nom de l'application (ex: "ComicTrack")
+	 * @param background Couleur de fond (si besoin)
+	 * @param customFont Police personnalisée
+	 */
 	public Header(String titre, Color background, Font customFont) {
 		/*
-		 * Police intermédiaire (18 px), équilibrée pour être lisible et éviter les coupures.
+		 * Police intermédiaire (18 px), équilibrée pour être lisible
+		 * et éviter les coupures.
 		 */
 		Font mediumFont = customFont.deriveFont(18f);
 
@@ -64,19 +76,26 @@ public class Header extends JPanel {
 		// ActionListener pour ramener à la page d'accueil
 		accueil.addActionListener(e -> {
 			if (parentApplication != null) {
-				parentApplication.afficherComics(new ArrayList<>());  // Affiche la page d'accueil
+				// Ex : Réinitialiser/afficher la page d'accueil
+				parentApplication.afficherComics(new ArrayList<>());
 			}
 		});
 
+		// Action sur le bouton "Rechercher"
 		boutonRecherche.addActionListener(e -> effectuerRecherche());
+		// Permet aussi de lancer la recherche si on appuie sur Entrée dans la barre de recherche
 		recherche.addActionListener(e -> effectuerRecherche());
 
+		// Bouton "Se connecter" => Ouvre la fenêtre de Connexion
+		// ----> IMPORTANT : on passe parentApplication pour le constructeur ConnexionView
 		seConnecter.addActionListener(e -> {
-			SwingUtilities.invokeLater(ConnexionView::new);  // Ouvre la fenêtre de Connexion
+			SwingUtilities.invokeLater(() -> new ConnexionView(parentApplication));
 		});
 
+		// Bouton "S'inscrire" => Ouvre la fenêtre d'Inscription
+		// ----> Même logique si InscriptionView a besoin d'Application
 		sInscrire.addActionListener(e -> {
-			SwingUtilities.invokeLater(InscriptionView::new);  // Ouvre la fenêtre d'Inscription
+			SwingUtilities.invokeLater(() -> new InscriptionView(parentApplication));
 		});
 
 		// Layout en X
@@ -153,10 +172,16 @@ public class Header extends JPanel {
 		add(panelDroite);
 	}
 
+	/**
+	 * Permet à l'Application de passer son instance à ce Header.
+	 */
 	public void setParentApp(Application application) {
 		this.parentApplication = application;
 	}
 
+	/**
+	 * Effectue la recherche en fonction de la barre de recherche et du filtre choisi.
+	 */
 	private void effectuerRecherche() {
 		new SwingWorker<Void, Void>() {
 			@Override
@@ -169,15 +194,17 @@ public class Header extends JPanel {
 					return null;
 				}
 
+				// Encodage de la requête
 				query = URLEncoder.encode(query, StandardCharsets.UTF_8);
 				String endpointType = convertTypeToEndpoint(type);
 
 				try {
+					// Exemple d'appel GET sur "http://localhost:8080/comics/search"
 					String url = "http://localhost:8080/comics/search?query=" + query + "&type=" + endpointType;
-					String response = HttpClient.sendGet(url);
+					String response = RestHttpClient.sendGet(url);
 
 					JsonArray jsonArray = JsonParser.parseString(response).getAsJsonArray();
-					List<ComicMinia> comics = new ArrayList<>();
+					List<ComicCard> comics = new ArrayList<>();
 
 					for (JsonElement element : jsonArray) {
 						JsonObject jsonObject = element.getAsJsonObject();
@@ -189,10 +216,11 @@ public class Header extends JPanel {
 						Map<String, Object> comicData = new Gson().fromJson(jsonObject, Map.class);
 						boolean isPublisher = "author".equals(endpointType);
 
-						comics.add(new ComicMinia(title, coverUrl, isPublisher, comicData));
+						comics.add(new ComicCard(title, coverUrl, isPublisher, comicData));
 					}
 
 					if (parentApplication != null) {
+						// Mise à jour de l'affichage dans l'application
 						parentApplication.afficherComics(comics);
 					}
 
@@ -204,6 +232,9 @@ public class Header extends JPanel {
 		}.execute();
 	}
 
+	/**
+	 * Convertit le type choisi dans la comboBox en paramètre pour l'endpoint.
+	 */
 	private String convertTypeToEndpoint(String type) {
 		switch (type) {
 			case "Tout":
@@ -219,6 +250,9 @@ public class Header extends JPanel {
 		}
 	}
 
+	/**
+	 * Style visuel pour un bouton "gris".
+	 */
 	private void styleGreyButton(JButton button) {
 		button.setBackground(GREY_BUTTON_COLOR);
 		button.setForeground(TEXT_COLOR);
@@ -250,6 +284,9 @@ public class Header extends JPanel {
 		});
 	}
 
+	/**
+	 * Style visuel pour un bouton "violet".
+	 */
 	private void stylePurpleButton(JButton button) {
 		button.setBackground(PURPLE_BUTTON_COLOR);
 		button.setForeground(TEXT_COLOR);
@@ -279,5 +316,151 @@ public class Header extends JPanel {
 				button.setBackground(PURPLE_BUTTON_COLOR.darker());
 			}
 		});
+	}
+
+	/**
+	 * Classe AuthListener gérant les actions sur les boutons
+	 * (connexion, inscription, annuler, etc.).
+	 */
+	public static class AuthListener {
+
+		private static final String BASE_URL = "http://localhost:8080"; // Endpoint racine sans /auth
+
+		/**
+		 * Bouton "Annuler": ferme la fenêtre en cours.
+		 */
+		public static void clicAnnuler(ActionEvent e) {
+			JFrame frame = (JFrame) SwingUtilities.getWindowAncestor((JButton) e.getSource());
+			frame.dispose();
+		}
+
+		/**
+		 * Bouton "S'inscrire": ferme la fenêtre de Connexion et ouvre la fenêtre d'Inscription.
+		 * @param e       ActionEvent
+		 * @param mainApp L'instance de l'application principale
+		 */
+		public static void clicSinscrire(ActionEvent e, Application mainApp) {
+			// Fermer la fenêtre de Connexion
+			JFrame frame = (JFrame) SwingUtilities.getWindowAncestor((JButton) e.getSource());
+			frame.dispose();
+
+			// Ouvrir la fenêtre d'Inscription
+			SwingUtilities.invokeLater(() -> new InscriptionView(mainApp));
+		}
+
+		/**
+		 * Bouton "Se connecter": ferme la fenêtre d'Inscription et ouvre la fenêtre de Connexion.
+		 * @param e       ActionEvent
+		 * @param mainApp L'instance de l'application principale
+		 */
+		public static void clicSeConnecter(ActionEvent e, Application mainApp) {
+			// Fermer la fenêtre d'Inscription
+			JFrame frame = (JFrame) SwingUtilities.getWindowAncestor((JButton) e.getSource());
+			frame.dispose();
+
+			// Ouvrir la fenêtre de Connexion
+			SwingUtilities.invokeLater(() -> new ConnexionView(mainApp));
+		}
+
+		/**
+		 * Bouton "Valider" dans la fenêtre de Connexion.
+		 * Effectue une requête POST vers /login.
+		 */
+		public static void clicValiderConnexion(JTextField txtIdentifiant,
+												JPasswordField txtMotDePasse,
+												Application mainApp,
+												JLabel lblMessage) {
+			String identifiant = txtIdentifiant.getText().trim();
+			String motDePasse = new String(txtMotDePasse.getPassword()).trim();
+
+			if (identifiant.isEmpty() || motDePasse.isEmpty()) {
+				lblMessage.setForeground(Color.RED);
+				lblMessage.setText("Veuillez renseigner l'identifiant et le mot de passe.");
+				return;
+			}
+
+			try {
+				// Encodage des paramètres
+				String encodedIdentifiant = URLEncoder.encode(identifiant, StandardCharsets.UTF_8);
+				String encodedMotDePasse = URLEncoder.encode(motDePasse, StandardCharsets.UTF_8);
+
+				// Préparation de l'URL et des paramètres
+				String url = BASE_URL + "/login";
+				String urlParameters = "identifiant=" + encodedIdentifiant + "&motDePasse=" + encodedMotDePasse;
+
+				// Effectuer la requête POST vers /login
+				String response = RestHttpClient.sendPost(url, urlParameters);
+				JsonObject jsonResponse = JsonParser.parseString(response).getAsJsonObject();
+
+				// Analyse de la réponse
+				String message = jsonResponse.has("message") ? jsonResponse.get("message").getAsString() : "Connexion réussie";
+				String status = jsonResponse.has("status") ? jsonResponse.get("status").getAsString() : "OK";
+
+				if ("OK".equalsIgnoreCase(status)) {
+					lblMessage.setForeground(new Color(0, 128, 0)); // Vert pour réussite
+					lblMessage.setText(message);
+					mainApp.setConnected(true);
+					JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(txtIdentifiant);
+					frame.dispose();
+				} else {
+					lblMessage.setForeground(Color.RED);
+					lblMessage.setText(message);
+				}
+			} catch (Exception ex) {
+				lblMessage.setForeground(Color.RED);
+				lblMessage.setText("Erreur lors de la connexion : " + ex.getMessage());
+			}
+		}
+
+		/**
+		 * Bouton "Valider" dans la fenêtre d'Inscription.
+		 * Effectue une requête POST vers /register.
+		 */
+		public static void clicValiderInscription(JTextField txtIdentifiant,
+												  JPasswordField txtMotDePasse,
+												  Application mainApp,
+												  JLabel lblMessage) {
+			String identifiant = txtIdentifiant.getText().trim();
+			String motDePasse = new String(txtMotDePasse.getPassword()).trim();
+
+			if (identifiant.isEmpty() || motDePasse.isEmpty()) {
+				lblMessage.setForeground(Color.RED);
+				lblMessage.setText("Les champs Identifiant et Mot de passe ne doivent pas être vides.");
+				return;
+			}
+
+			try {
+				// Encodage des paramètres
+				String encodedIdentifiant = URLEncoder.encode(identifiant, StandardCharsets.UTF_8);
+				String encodedMotDePasse = URLEncoder.encode(motDePasse, StandardCharsets.UTF_8);
+
+				// Préparation de l'URL et des paramètres
+				String url = BASE_URL + "/register";
+				String urlParameters = "identifiant=" + encodedIdentifiant + "&motDePasse=" + encodedMotDePasse;
+
+				// Effectuer la requête POST vers /register
+				String response = RestHttpClient.sendPost(url, urlParameters);
+				JsonObject jsonResponse = JsonParser.parseString(response).getAsJsonObject();
+
+				// Analyse de la réponse
+				String message = jsonResponse.has("message") ? jsonResponse.get("message").getAsString() : "Inscription réussie";
+				String status = jsonResponse.has("status") ? jsonResponse.get("status").getAsString() : "OK";
+
+				if ("OK".equalsIgnoreCase(status)) {
+					lblMessage.setForeground(new Color(0, 128, 0)); // Vert pour réussite
+					lblMessage.setText(message);
+					JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(txtIdentifiant);
+					frame.dispose();
+					// Optionnel : ouvrir la fenêtre de connexion
+					SwingUtilities.invokeLater(() -> new ConnexionView(mainApp));
+				} else {
+					lblMessage.setForeground(Color.RED);
+					lblMessage.setText(message);
+				}
+			} catch (Exception ex) {
+				lblMessage.setForeground(Color.RED);
+				lblMessage.setText("Erreur lors de l'inscription : " + ex.getMessage());
+			}
+		}
 	}
 }

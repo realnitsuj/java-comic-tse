@@ -1,41 +1,47 @@
 package frontend.ui.views;
 
+import frontend.ui.Application;
+import frontend.ui.component.Header;
+
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Fenêtre d'Inscription.
+ */
 public class InscriptionView extends JFrame {
-    private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);  // Police cohérente avec la page d'accueil
 
-    public InscriptionView() {
-        // Configuration de la fenêtre principale
+    private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);
+    private final Application mainApp;
+    private JLabel lblMessage; // Ajout du JLabel pour les messages
+
+    public InscriptionView(Application mainApp) {
+        this.mainApp = mainApp;
+
         setTitle("Inscription");
-        setSize(500, 300); // Taille par défaut
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);  // Ferme uniquement cette fenêtre
-        setLocationRelativeTo(null); // Centre la fenêtre
+        setSize(500, 400); // Augmenter la taille pour accueillir le JLabel
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
         setResizable(false);
 
-        // Couleur principale de fond
-        Color primaryColor = new Color(128, 0, 255); // Couleur violette
-
-        // Création du conteneur principal
-        JPanel mainPanel = new JPanel();
+        Color primaryColor = new Color(128, 0, 255);
+        JPanel mainPanel = new JPanel(new GridBagLayout());
         mainPanel.setBackground(primaryColor);
-        mainPanel.setLayout(new GridBagLayout()); // Pour positionner les éléments
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10); // Marges
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Label "Bienvenue !"
+        // Titre
         JLabel lblBienvenue = new JLabel("Bienvenue !");
         lblBienvenue.setFont(customFont.deriveFont(Font.BOLD, 24));
         lblBienvenue.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.gridwidth = 2; // Occupe deux colonnes
-        gbc.anchor = GridBagConstraints.CENTER; // Centre le texte
+        gbc.gridwidth = 2;
         mainPanel.add(lblBienvenue, gbc);
 
         // Champ Identifiant
-        JLabel lblIdentifiant = new JLabel("Identifiant :");
+        JLabel lblIdentifiant = new JLabel("Identifiant : ");
         lblIdentifiant.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 1;
@@ -50,7 +56,7 @@ public class InscriptionView extends JFrame {
         mainPanel.add(txtIdentifiant, gbc);
 
         // Champ Mot de passe
-        JLabel lblMotDePasse = new JLabel("Mot de passe :");
+        JLabel lblMotDePasse = new JLabel("Mot de passe : ");
         lblMotDePasse.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 2;
@@ -63,37 +69,46 @@ public class InscriptionView extends JFrame {
         gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtMotDePasse, gbc);
 
+        // Label pour les messages
+        lblMessage = new JLabel(" "); // Initialiser avec un espace pour éviter le saut de ligne
+        lblMessage.setForeground(Color.RED); // Couleur par défaut pour les erreurs
+        lblMessage.setFont(customFont.deriveFont(Font.PLAIN, 14));
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        mainPanel.add(lblMessage, gbc);
+
         // Boutons
-        JPanel buttonPanel = new JPanel();
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(primaryColor);
-        buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
 
         JButton btnAnnuler = new JButton("Annuler");
-        btnAnnuler.setFont(customFont);  // Appliquer la police cohérente
-        btnAnnuler.addActionListener(Listener::clicAnnuler);
+        btnAnnuler.setFont(customFont);
+        btnAnnuler.addActionListener(Header.AuthListener::clicAnnuler);
 
         JButton btnSeConnecter = new JButton("Se connecter");
-        btnSeConnecter.setFont(customFont);  // Appliquer la police cohérente
-        btnSeConnecter.addActionListener(Listener::clicSeConnecter);
+        btnSeConnecter.setFont(customFont);
+        // On passe ActionEvent + mainApp + lblMessage
+        btnSeConnecter.addActionListener(e -> Header.AuthListener.clicSeConnecter(e, mainApp));
 
         JButton btnValider = new JButton("Valider");
-        btnValider.setFont(customFont);  // Appliquer la police cohérente
-        btnValider.addActionListener(e -> Listener.clicValiderInscription(txtIdentifiant, txtMotDePasse));
+        btnValider.setFont(customFont);
+        // On passe txtIdentifiant, txtMotDePasse + mainApp + lblMessage
+        btnValider.addActionListener(e ->
+                Header.AuthListener.clicValiderInscription(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
+        );
 
         buttonPanel.add(btnAnnuler);
         buttonPanel.add(btnSeConnecter);
         buttonPanel.add(btnValider);
 
         gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 2; // Les boutons prennent deux colonnes
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.CENTER;
         mainPanel.add(buttonPanel, gbc);
 
-        // Ajouter le panel principal à la fenêtre
         add(mainPanel);
-
-        // Rendre la fenêtre visible
         setVisible(true);
     }
 }
