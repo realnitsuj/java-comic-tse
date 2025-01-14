@@ -5,9 +5,11 @@ import frontend.net.HttpClient;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 /**
  * Classe AuthListener gérant les actions sur les boutons
@@ -59,13 +61,14 @@ public class AuthListener {
      */
     public static void clicValiderConnexion(JTextField txtIdentifiant,
                                             JPasswordField txtMotDePasse,
-                                            Application mainApp) {
+                                            Application mainApp,
+                                            JLabel lblMessage) {
         String identifiant = txtIdentifiant.getText().trim();
         String motDePasse = new String(txtMotDePasse.getPassword()).trim();
 
         if (identifiant.isEmpty() || motDePasse.isEmpty()) {
-            JOptionPane.showMessageDialog(null,
-                    "Veuillez renseigner l'identifiant et le mot de passe.");
+            lblMessage.setForeground(Color.RED);
+            lblMessage.setText("Veuillez renseigner l'identifiant et le mot de passe.");
             return;
         }
 
@@ -87,16 +90,18 @@ public class AuthListener {
             String status = jsonResponse.has("status") ? jsonResponse.get("status").getAsString() : "OK";
 
             if ("OK".equalsIgnoreCase(status)) {
-                JOptionPane.showMessageDialog(null, message);
+                lblMessage.setForeground(new Color(0, 128, 0)); // Vert pour réussite
+                lblMessage.setText(message);
                 mainApp.setConnected(true);
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(txtIdentifiant);
                 frame.dispose();
             } else {
-                JOptionPane.showMessageDialog(null, message, "Erreur", JOptionPane.ERROR_MESSAGE);
+                lblMessage.setForeground(Color.RED);
+                lblMessage.setText(message);
             }
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null,
-                    "Erreur lors de la connexion : " + ex.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
+            lblMessage.setForeground(Color.RED);
+            lblMessage.setText("Erreur lors de la connexion : " + ex.getMessage());
         }
     }
 
@@ -106,13 +111,14 @@ public class AuthListener {
      */
     public static void clicValiderInscription(JTextField txtIdentifiant,
                                               JPasswordField txtMotDePasse,
-                                              Application mainApp) {
+                                              Application mainApp,
+                                              JLabel lblMessage) {
         String identifiant = txtIdentifiant.getText().trim();
         String motDePasse = new String(txtMotDePasse.getPassword()).trim();
 
         if (identifiant.isEmpty() || motDePasse.isEmpty()) {
-            JOptionPane.showMessageDialog(null,
-                    "Les champs Identifiant et Mot de passe ne doivent pas être vides.");
+            lblMessage.setForeground(Color.RED);
+            lblMessage.setText("Les champs Identifiant et Mot de passe ne doivent pas être vides.");
             return;
         }
 
@@ -134,17 +140,19 @@ public class AuthListener {
             String status = jsonResponse.has("status") ? jsonResponse.get("status").getAsString() : "OK";
 
             if ("OK".equalsIgnoreCase(status)) {
-                JOptionPane.showMessageDialog(null, message);
+                lblMessage.setForeground(new Color(0, 128, 0)); // Vert pour réussite
+                lblMessage.setText(message);
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(txtIdentifiant);
                 frame.dispose();
                 // Optionnel : ouvrir la fenêtre de connexion
                 SwingUtilities.invokeLater(() -> new ConnexionView(mainApp));
             } else {
-                JOptionPane.showMessageDialog(null, message, "Erreur", JOptionPane.ERROR_MESSAGE);
+                lblMessage.setForeground(Color.RED);
+                lblMessage.setText(message);
             }
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null,
-                    "Erreur lors de l'inscription : " + ex.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
+            lblMessage.setForeground(Color.RED);
+            lblMessage.setText("Erreur lors de l'inscription : " + ex.getMessage());
         }
     }
 }

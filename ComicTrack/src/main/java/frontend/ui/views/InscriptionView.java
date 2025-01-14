@@ -12,12 +12,13 @@ public class InscriptionView extends JFrame {
 
     private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);
     private final Application mainApp;
+    private JLabel lblMessage; // Ajout du JLabel pour les messages
 
     public InscriptionView(Application mainApp) {
         this.mainApp = mainApp;
 
         setTitle("Inscription");
-        setSize(500, 300);
+        setSize(500, 400); // Augmenter la taille pour accueillir le JLabel
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
@@ -27,6 +28,7 @@ public class InscriptionView extends JFrame {
         mainPanel.setBackground(primaryColor);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         // Titre
         JLabel lblBienvenue = new JLabel("Bienvenue !");
@@ -66,6 +68,15 @@ public class InscriptionView extends JFrame {
         gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtMotDePasse, gbc);
 
+        // Label pour les messages
+        lblMessage = new JLabel(" "); // Initialiser avec un espace pour éviter le saut de ligne
+        lblMessage.setForeground(Color.RED); // Couleur par défaut pour les erreurs
+        lblMessage.setFont(customFont.deriveFont(Font.PLAIN, 14));
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        mainPanel.add(lblMessage, gbc);
+
         // Boutons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(primaryColor);
@@ -76,14 +87,14 @@ public class InscriptionView extends JFrame {
 
         JButton btnSeConnecter = new JButton("Se connecter");
         btnSeConnecter.setFont(customFont);
-        // On passe ActionEvent + mainApp => 2 paramètres
+        // On passe ActionEvent + mainApp + lblMessage
         btnSeConnecter.addActionListener(e -> AuthListener.clicSeConnecter(e, mainApp));
 
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);
-        // On passe txtIdentifiant, txtMotDePasse + mainApp (3 paramètres)
+        // On passe txtIdentifiant, txtMotDePasse + mainApp + lblMessage
         btnValider.addActionListener(e ->
-                AuthListener.clicValiderInscription(txtIdentifiant, txtMotDePasse, mainApp)
+                AuthListener.clicValiderInscription(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
         );
 
         buttonPanel.add(btnAnnuler);
@@ -91,7 +102,7 @@ public class InscriptionView extends JFrame {
         buttonPanel.add(btnValider);
 
         gbc.gridx = 0;
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.CENTER;
         mainPanel.add(buttonPanel, gbc);

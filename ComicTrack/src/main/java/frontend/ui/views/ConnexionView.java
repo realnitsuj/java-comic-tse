@@ -12,12 +12,13 @@ public class ConnexionView extends JFrame {
 
     private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);
     private final Application mainApp;
+    private JLabel lblMessage; // Ajout du JLabel pour les messages
 
     public ConnexionView(Application mainApp) {
         this.mainApp = mainApp;
 
         setTitle("Connexion");
-        setSize(500, 350);
+        setSize(500, 400); // Augmenter la taille pour accueillir le JLabel
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
@@ -27,6 +28,7 @@ public class ConnexionView extends JFrame {
         mainPanel.setBackground(primaryColor);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         // Titre
         JLabel lblConnexion = new JLabel("Connexion");
@@ -62,6 +64,15 @@ public class ConnexionView extends JFrame {
         gbc.gridy = 2;
         mainPanel.add(txtMotDePasse, gbc);
 
+        // Label pour les messages
+        lblMessage = new JLabel(" "); // Initialiser avec un espace pour éviter le saut de ligne
+        lblMessage.setForeground(Color.RED); // Couleur par défaut pour les erreurs
+        lblMessage.setFont(customFont.deriveFont(Font.PLAIN, 14));
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        mainPanel.add(lblMessage, gbc);
+
         // Boutons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(primaryColor);
@@ -72,14 +83,14 @@ public class ConnexionView extends JFrame {
 
         JButton btnSinscrire = new JButton("S'inscrire");
         btnSinscrire.setFont(customFont);
-        // On passe e + mainApp (2 paramètres)
+        // On passe e + mainApp (2 paramètres) + lblMessage
         btnSinscrire.addActionListener(e -> AuthListener.clicSinscrire(e, mainApp));
 
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);
-        // On passe le champ identifiant, mot de passe + mainApp (3 paramètres)
+        // On passe le champ identifiant, mot de passe + mainApp + lblMessage
         btnValider.addActionListener(e ->
-                AuthListener.clicValiderConnexion(txtIdentifiant, txtMotDePasse, mainApp)
+                AuthListener.clicValiderConnexion(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
         );
 
         buttonPanel.add(btnAnnuler);
@@ -87,7 +98,7 @@ public class ConnexionView extends JFrame {
         buttonPanel.add(btnValider);
 
         gbc.gridx = 0;
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         gbc.gridwidth = 2;
         mainPanel.add(buttonPanel, gbc);
 
