@@ -11,13 +11,13 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ComicMinia extends JPanel {
+public class ComicCard extends JPanel {
         private String titre;
         private JLabel imgLabel;
         private static final Map<String, ImageIcon> imageCache = new HashMap<>();
         private Map<String, Object> comicData;  // Stocke les informations du comic
 
-        public ComicMinia(String titreComic, String coverURL, boolean isPublisher, Map<String, Object> comicData) {
+        public ComicCard(String titreComic, String coverURL, boolean isPublisher, Map<String, Object> comicData) {
                 this.titre = titreComic;
                 this.comicData = comicData;  // Stocker les données pour l'affichage des détails
                 setOpaque(false);

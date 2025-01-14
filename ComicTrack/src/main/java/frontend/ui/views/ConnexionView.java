@@ -1,9 +1,10 @@
 package frontend.ui.views;
 
 import frontend.ui.Application;
+import frontend.ui.component.Header;
+
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 
 /**
  * Fenêtre de Connexion.
@@ -79,18 +80,18 @@ public class ConnexionView extends JFrame {
 
         JButton btnAnnuler = new JButton("Annuler");
         btnAnnuler.setFont(customFont);
-        btnAnnuler.addActionListener(AuthListener::clicAnnuler);
+        btnAnnuler.addActionListener(Header.AuthListener::clicAnnuler);
 
         JButton btnSinscrire = new JButton("S'inscrire");
         btnSinscrire.setFont(customFont);
         // On passe e + mainApp (2 paramètres) + lblMessage
-        btnSinscrire.addActionListener(e -> AuthListener.clicSinscrire(e, mainApp));
+        btnSinscrire.addActionListener(e -> Header.AuthListener.clicSinscrire(e, mainApp));
 
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);
         // On passe le champ identifiant, mot de passe + mainApp + lblMessage
         btnValider.addActionListener(e ->
-                AuthListener.clicValiderConnexion(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
+                Header.AuthListener.clicValiderConnexion(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
         );
 
         buttonPanel.add(btnAnnuler);

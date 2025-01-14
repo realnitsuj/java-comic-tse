@@ -4,7 +4,6 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.OutputStreamWriter;
 import java.io.OutputStream;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -13,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * Classe utilitaire pour effectuer des requêtes HTTP GET et POST.
  */
-public class HttpClient {
+public class RestHttpClient {
 
     /**
      * Méthode GET déjà existante dans votre projet

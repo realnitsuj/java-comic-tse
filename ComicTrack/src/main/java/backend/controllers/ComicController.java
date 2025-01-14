@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import backend.domain.Comic;
 import backend.service.comic.ComicService;
-import backend.dao.ComicSearcher;
+import backend.service.comic.ComicSearcherService;
 
 import com.google.gson.JsonArray;
 import java.util.ArrayList;
@@ -22,12 +22,12 @@ public class ComicController {
     private ComicService comicService;
 
     @Autowired
-    private ComicSearcher comicSearcher;
+    private ComicSearcherService comicSearcherService;
 
     @GetMapping("/search")
     public ResponseEntity<List<Map<String, Object>>> searchComics(@RequestParam String query, @RequestParam String type) {
         try {
-            JsonArray results = comicSearcher.fetchDetails(query, type);
+            JsonArray results = comicSearcherService.fetchDetails(query, type);
 
             if (results.size() == 0) {
                 return ResponseEntity.notFound().build();

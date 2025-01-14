@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.beans.factory.annotation.Autowired;
-import backend.dao.ComicSearcher;
-import frontend.ui.component.ComicMinia;
+import backend.service.comic.ComicSearcherService;
+import frontend.ui.component.ComicCard;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
 
@@ -50,20 +50,20 @@ public class Application extends JFrame implements CommandLineRunner {
     // Pagination
     private int currentPage = 0;
     private final int itemsPerPage = 12;
-    private List<ComicMinia> allComics = new ArrayList<>();
+    private List<ComicCard> allComics = new ArrayList<>();
 
     // Connexion
     private boolean connected = false;
 
     // Service pour les recherches (injecté par Spring)
-    private final ComicSearcher comicSearcher;
+    private final ComicSearcherService comicSearcherService;
 
     /**
      * Constructeur unique : lancé par Spring Boot.
      */
     @Autowired
-    public Application(ComicSearcher comicSearcher) {
-        this.comicSearcher = comicSearcher;
+    public Application(ComicSearcherService comicSearcherService) {
+        this.comicSearcherService = comicSearcherService;
 
         // Configuration de la JFrame (sans la rendre visible ici)
         setName(this.nom);
@@ -126,12 +126,12 @@ public class Application extends JFrame implements CommandLineRunner {
      * Méthode pour afficher une liste de ComicMinia ou
      * l'écran d'accueil si la liste est vide (null).
      */
-    public void afficherComics(List<ComicMinia> comics) {
+    public void afficherComics(List<ComicCard> comics) {
         showLoading();  // Montre le panneau de chargement (UI)
 
-        new SwingWorker<List<ComicMinia>, Void>() {
+        new SwingWorker<List<ComicCard>, Void>() {
             @Override
-            protected List<ComicMinia> doInBackground() {
+            protected List<ComicCard> doInBackground() {
                 if (comics == null) {
                     // Si "comics" est null, on utilise allComics (potentiellement vide)
                     return allComics;
@@ -345,13 +345,13 @@ public class Application extends JFrame implements CommandLineRunner {
     private void fetchRecommandations() {
         showLoading();
 
-        new SwingWorker<List<ComicMinia>, Void>() {
+        new SwingWorker<List<ComicCard>, Void>() {
             @Override
-            protected List<ComicMinia> doInBackground() {
-                List<ComicMinia> comics = new ArrayList<>();
+            protected List<ComicCard> doInBackground() {
+                List<ComicCard> comics = new ArrayList<>();
                 try {
                     // Appel du service
-                    JsonArray results = comicSearcher.fetchDetails("", "recommendations");
+                    JsonArray results = comicSearcherService.fetchDetails("", "recommendations");
 
                     for (JsonElement element : results) {
                         JsonObject jsonObject = element.getAsJsonObject();
@@ -364,7 +364,7 @@ public class Application extends JFrame implements CommandLineRunner {
                                 : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
 
                         Map<String, Object> comicData = Map.of("name", title, "image", jsonObject.get("image"));
-                        comics.add(new ComicMinia(title, coverUrl, false, comicData));
+                        comics.add(new ComicCard(title, coverUrl, false, comicData));
                     }
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
@@ -376,7 +376,7 @@ public class Application extends JFrame implements CommandLineRunner {
             @Override
             protected void done() {
                 try {
-                    List<ComicMinia> comics = get();
+                    List<ComicCard> comics = get();
                     afficherComics(comics);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
@@ -386,14 +386,6 @@ public class Application extends JFrame implements CommandLineRunner {
                 }
             }
         }.execute();
-    }
-
-    /**
-     * Bascule l’état connecté/déconnecté (ex. bouton de test).
-     */
-    public void commuteConnection() {
-        this.connected = !this.connected;
-        sidebar.setVisible(this.connected);
     }
 
     /**

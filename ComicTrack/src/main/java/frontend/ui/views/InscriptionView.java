@@ -1,9 +1,10 @@
 package frontend.ui.views;
 
 import frontend.ui.Application;
+import frontend.ui.component.Header;
+
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 
 /**
  * Fenêtre d'Inscription.
@@ -83,18 +84,18 @@ public class InscriptionView extends JFrame {
 
         JButton btnAnnuler = new JButton("Annuler");
         btnAnnuler.setFont(customFont);
-        btnAnnuler.addActionListener(AuthListener::clicAnnuler);
+        btnAnnuler.addActionListener(Header.AuthListener::clicAnnuler);
 
         JButton btnSeConnecter = new JButton("Se connecter");
         btnSeConnecter.setFont(customFont);
         // On passe ActionEvent + mainApp + lblMessage
-        btnSeConnecter.addActionListener(e -> AuthListener.clicSeConnecter(e, mainApp));
+        btnSeConnecter.addActionListener(e -> Header.AuthListener.clicSeConnecter(e, mainApp));
 
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);
         // On passe txtIdentifiant, txtMotDePasse + mainApp + lblMessage
         btnValider.addActionListener(e ->
-                AuthListener.clicValiderInscription(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
+                Header.AuthListener.clicValiderInscription(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
         );
 
         buttonPanel.add(btnAnnuler);

@@ -1,4 +1,4 @@
-package backend.dao;
+package backend.externalapi;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -11,7 +11,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 @Component
-public class ComicVineApi {
+public class ComicVineApiClient {
 
     @Value("${comicvine.api.url}")
     private String apiUrl;
