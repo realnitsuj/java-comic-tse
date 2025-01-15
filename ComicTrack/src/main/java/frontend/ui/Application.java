@@ -123,7 +123,7 @@ public class Application extends JFrame implements CommandLineRunner {
     }
 
     /**
-     * Méthode pour afficher une liste de ComicMinia ou
+     * Méthode pour afficher une liste de ComicCard ou
      * l'écran d'accueil si la liste est vide (null).
      */
     public void afficherComics(List<ComicCard> comics) {
@@ -196,24 +196,36 @@ public class Application extends JFrame implements CommandLineRunner {
         if (allComics.isEmpty()) {
             content.add(creerEcranAccueil(), BorderLayout.CENTER);
         } else {
+            comicsPanel.removeAll();
+
+            int columns = 4;  // Nombre de colonnes
+            int rows = (int) Math.ceil((double) itemsPerPage / columns);  // Nombre de lignes fixes
+
+            comicsPanel.setLayout(new GridLayout(rows, columns, 10, 10));  // Grid uniforme
+
             int start = currentPage * itemsPerPage;
             int end = Math.min(start + itemsPerPage, allComics.size());
 
-            comicsPanel.removeAll();
+            // Ajout des cartes
             for (int i = start; i < end; i++) {
                 comicsPanel.add(allComics.get(i));
             }
 
-            // Compléter la grille
-            int placeholders = (COLUMNS - ((end - start) % COLUMNS)) % COLUMNS;
+            // Ajout de panneaux vides pour compléter la grille si nécessaire
+            int totalDisplayed = end - start;
+            int placeholders = itemsPerPage - totalDisplayed;
+
             for (int i = 0; i < placeholders; i++) {
                 JPanel emptyPanel = new JPanel();
-                emptyPanel.setPreferredSize(new Dimension(200, 350));
+                emptyPanel.setPreferredSize(new Dimension(200, 350));  // Même taille que les ComicCard
                 emptyPanel.setOpaque(false);
                 comicsPanel.add(emptyPanel);
             }
-            comicsPanel.revalidate();
-            comicsPanel.repaint();
+
+            JScrollPane scrollPane = new JScrollPane(comicsPanel);
+            scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+            scrollPane.getVerticalScrollBar().setUnitIncrement(30);
+            scrollPane.setBorder(null);
 
             content.add(scrollPane, BorderLayout.CENTER);
             content.add(creerPaginationPanel(), BorderLayout.SOUTH);
@@ -222,6 +234,7 @@ public class Application extends JFrame implements CommandLineRunner {
         content.revalidate();
         content.repaint();
     }
+
 
     /**
      * Crée le panneau de pagination (Précédent / Suivant).
@@ -303,25 +316,6 @@ public class Application extends JFrame implements CommandLineRunner {
         btnRecommandations.setMargin(new Insets(5, 15, 5, 15));
         btnRecommandations.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Effets de survol
-        btnRecommandations.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseEntered(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(150, 50, 220));
-            }
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(130, 30, 200));
-            }
-            @Override
-            public void mousePressed(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(100, 0, 170));
-            }
-            @Override
-            public void mouseReleased(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(150, 50, 220));
-            }
-        });
         btnRecommandations.addActionListener(e -> fetchRecommandations());
 
         // Organisation
@@ -350,7 +344,6 @@ public class Application extends JFrame implements CommandLineRunner {
             protected List<ComicCard> doInBackground() {
                 List<ComicCard> comics = new ArrayList<>();
                 try {
-                    // Appel du service
                     JsonArray results = comicSearcherService.fetchDetails("", "recommendations");
 
                     for (JsonElement element : results) {
@@ -364,7 +357,7 @@ public class Application extends JFrame implements CommandLineRunner {
                                 : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
 
                         Map<String, Object> comicData = Map.of("name", title, "image", jsonObject.get("image"));
-                        comics.add(new ComicCard(title, coverUrl, false, comicData));
+                        comics.add(new ComicCard(title, coverUrl, false, comicData, Application.this));
                     }
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
@@ -389,13 +382,20 @@ public class Application extends JFrame implements CommandLineRunner {
     }
 
     /**
-     * Définit l'utilisateur comme connecté =>
-     * sidebar visible si true, masquée si false.
+     * Définit l'utilisateur comme connecté => sidebar visible si true, masquée si false.
      */
     public void setConnected(boolean isConnected) {
         this.connected = isConnected;
         sidebar.setVisible(isConnected);
+
+        // Mise à jour immédiate de toutes les "ComicCard"
+        for (ComicCard card : allComics) {
+            card.updateButtonsVisibility();  // Affiche ou masque les boutons selon la connexion
+        }
+
+        refreshContent();  // Rafraîchit l'affichage
     }
+
 
     public boolean isConnected() {
         return connected;

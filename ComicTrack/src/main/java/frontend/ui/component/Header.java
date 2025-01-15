@@ -14,6 +14,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import com.google.gson.*;
 import frontend.net.RestHttpClient;
 import java.util.Map;
@@ -216,11 +217,11 @@ public class Header extends JPanel {
 						Map<String, Object> comicData = new Gson().fromJson(jsonObject, Map.class);
 						boolean isPublisher = "author".equals(endpointType);
 
-						comics.add(new ComicCard(title, coverUrl, isPublisher, comicData));
+						// Ajout de "parentApplication" pour passer l'état de connexion
+						comics.add(new ComicCard(title, coverUrl, isPublisher, comicData, parentApplication));
 					}
 
 					if (parentApplication != null) {
-						// Mise à jour de l'affichage dans l'application
 						parentApplication.afficherComics(comics);
 					}
 
@@ -364,7 +365,7 @@ public class Header extends JPanel {
 
 		/**
 		 * Bouton "Valider" dans la fenêtre de Connexion.
-		 * Effectue une requête POST vers /login.
+		 * Effectue une requête POST vers /login
 		 */
 		public static void clicValiderConnexion(JTextField txtIdentifiant,
 												JPasswordField txtMotDePasse,
@@ -414,7 +415,7 @@ public class Header extends JPanel {
 
 		/**
 		 * Bouton "Valider" dans la fenêtre d'Inscription.
-		 * Effectue une requête POST vers /register.
+		 * Effectue une requête POST vers /register
 		 */
 		public static void clicValiderInscription(JTextField txtIdentifiant,
 												  JPasswordField txtMotDePasse,
