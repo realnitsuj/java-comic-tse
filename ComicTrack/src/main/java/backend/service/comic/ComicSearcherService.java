@@ -2,6 +2,7 @@ package backend.service.comic;
 
 import backend.externalapi.ComicVineApiClient;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,22 +20,22 @@ public class ComicSearcherService {
         try {
             switch (searchType.toLowerCase()) {
                 case "character":
-                    return comicVineApiClient.searchCharacterDetails(query).getAsJsonArray("results");
+                    return fetchAndAddResults(query, "character", false);
 
                 case "title":
-                    return comicVineApiClient.searchComicsByTitle(query).getAsJsonArray("results");
+                    return fetchAndAddResults(query, "title", false);
 
                 case "author":
-                    return comicVineApiClient.searchPublisherByName(query).getAsJsonArray("results");
+                    return fetchAndAddResults(query, "author", true);
 
                 case "all":
-                    allResults.addAll(comicVineApiClient.searchCharacterDetails(query).getAsJsonArray("results"));
-                    allResults.addAll(comicVineApiClient.searchComicsByTitle(query).getAsJsonArray("results"));
-                    allResults.addAll(comicVineApiClient.searchPublisherByName(query).getAsJsonArray("results"));
+                    allResults.addAll(fetchAndAddResults(query, "character", false));
+                    allResults.addAll(fetchAndAddResults(query, "title", false));
+                    allResults.addAll(fetchAndAddResults(query, "author", true));
                     return allResults;
 
                 case "recommendations":
-                    return comicVineApiClient.getLatestVolumes().getAsJsonArray("results");
+                    return fetchAndAddResults("", "recommendations", false);
 
                 default:
                     throw new IllegalArgumentException("Type de recherche invalide : " + searchType);
@@ -42,5 +43,46 @@ public class ComicSearcherService {
         } catch (Exception e) {
             throw new RuntimeException("Erreur lors de la recherche des données : " + e.getMessage());
         }
+    }
+
+    private JsonArray fetchAndAddResults(String query, String type, boolean isPublisher) {
+        JsonArray results = new JsonArray();
+        JsonObject response;
+
+        // Appel du bon service en fonction du type
+        switch (type) {
+            case "character":
+                response = comicVineApiClient.searchCharacterDetails(query);
+                break;
+
+            case "title":
+                response = comicVineApiClient.searchComicsByTitle(query);
+                break;
+
+            case "author":
+                response = comicVineApiClient.searchPublisherByName(query);
+                break;
+
+            case "recommendations":
+                response = comicVineApiClient.getLatestVolumes();
+                break;
+
+            default:
+                throw new IllegalArgumentException("Type de recherche invalide : " + type);
+        }
+
+        // Gestion des résultats null ou vides
+        if (response == null || !response.has("results")) {
+            throw new RuntimeException("Aucun résultat trouvé pour : " + query + " (" + type + ")");
+        }
+
+        JsonArray fetchedResults = response.getAsJsonArray("results");
+        for (var element : fetchedResults) {
+            JsonObject item = element.getAsJsonObject();
+            item.addProperty("isPublisher", isPublisher);  // Ajoute l'information pour le front-end
+            results.add(item);
+        }
+
+        return results;
     }
 }
