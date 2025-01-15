@@ -19,60 +19,61 @@ public class ComicVineApiClient {
     @Value("${comicvine.api.key}")
     private String apiKey;
 
-    /**
-     * Envoie une requête HTTP GET à un endpoint et retourne la réponse sous forme de JsonObject.
-     */
+    private static final int MAX_RETRIES = 3;  // Nombre maximal de tentatives en cas d'erreur
+
     public JsonObject sendRequest(String endpoint) {
         StringBuilder result = new StringBuilder();
-        try {
-            URL url = new URL(endpoint);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setRequestProperty("User-Agent", "ComicVineAPI/1.0");
+        int attempt = 0;
 
-            try (BufferedReader rd = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-                String line;
-                while ((line = rd.readLine()) != null) {
-                    result.append(line);
+        while (attempt < MAX_RETRIES) {
+            try {
+                URL url = new URL(endpoint);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("User-Agent", "ComicVineAPI/1.0");
+
+                try (BufferedReader rd = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+                    String line;
+                    while ((line = rd.readLine()) != null) {
+                        result.append(line);
+                    }
+                }
+
+                return JsonParser.parseString(result.toString()).getAsJsonObject();
+            } catch (Exception e) {
+                attempt++;
+                if (attempt >= MAX_RETRIES) {
+                    throw new RuntimeException("Erreur lors de l'envoi de la requête : " + e.getMessage());
+                }
+                try {
+                    // Attendre avant de réessayer
+                    Thread.sleep(2000);  // Attendre 2 secondes avant de réessayer
+                } catch (InterruptedException ie) {
+                    throw new RuntimeException("Erreur lors de l'attente avant de réessayer : " + ie.getMessage());
                 }
             }
-
-            return JsonParser.parseString(result.toString()).getAsJsonObject();
-        } catch (Exception e) {
-            throw new RuntimeException("Erreur lors de l'envoi de la requête : " + e.getMessage());
         }
+        throw new RuntimeException("Erreur après plusieurs tentatives");
     }
 
-    /**
-     * Recherche des comics par titre.
-     */
     public JsonObject searchComicsByTitle(String title) {
         String encodedTitle = title.replace(" ", "%20");
         String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&filter=name:" + encodedTitle;
         return sendRequest(endpoint);
     }
 
-    /**
-     * Recherche des détails d'un personnage.
-     */
     public JsonObject searchCharacterDetails(String characterName) {
         String encodedCharacter = characterName.replace(" ", "%20");
         String endpoint = apiUrl + "/characters/?api_key=" + apiKey + "&format=json&filter=name:" + encodedCharacter;
         return sendRequest(endpoint);
     }
 
-    /**
-     * Recherche des éditeurs par nom.
-     */
     public JsonObject searchPublisherByName(String publisherName) {
         String encodedPublisher = publisherName.replace(" ", "%20");
         String endpoint = apiUrl + "/publishers/?api_key=" + apiKey + "&format=json&filter=name:" + encodedPublisher;
         return sendRequest(endpoint);
     }
 
-    /**
-     * Récupère les derniers volumes ajoutés (recommandations).
-     */
     public JsonObject getLatestVolumes() {
         String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&sort=date_added:desc&limit=8";
         return sendRequest(endpoint);

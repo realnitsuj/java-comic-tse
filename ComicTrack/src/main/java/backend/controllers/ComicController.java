@@ -27,14 +27,25 @@ public class ComicController {
     @GetMapping("/search")
     public ResponseEntity<List<Map<String, Object>>> searchComics(@RequestParam String query, @RequestParam String type) {
         try {
-            JsonArray results = comicSearcherService.fetchDetails(query, type);
+            JsonArray allResults = new JsonArray();
 
-            if (results.size() == 0) {
+            // Rechercher les comics, personnages et auteurs
+            JsonArray charactersResults = comicSearcherService.fetchDetails(query, "character");
+            JsonArray titlesResults = comicSearcherService.fetchDetails(query, "title");
+            JsonArray authorsResults = comicSearcherService.fetchDetails(query, "author");
+
+            // Combiner tous les résultats dans un seul JsonArray
+            allResults.addAll(charactersResults);
+            allResults.addAll(titlesResults);
+            allResults.addAll(authorsResults);
+
+            if (allResults.size() == 0) {
                 return ResponseEntity.notFound().build();
             }
 
+            // Convertir JsonArray en List<Map<String, Object>>
             List<Map<String, Object>> resultList = new ArrayList<>();
-            results.forEach(jsonElement -> {
+            allResults.forEach(jsonElement -> {
                 Map<String, Object> map = new Gson().fromJson(jsonElement.getAsJsonObject(), Map.class);
                 resultList.add(map);
             });

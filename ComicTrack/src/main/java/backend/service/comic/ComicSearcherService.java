@@ -4,6 +4,8 @@ import backend.externalapi.ComicVineApiClient;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.springframework.stereotype.Service;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Service
 public class ComicSearcherService {
@@ -18,71 +20,54 @@ public class ComicSearcherService {
         JsonArray allResults = new JsonArray();
 
         try {
+            String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8.toString());  // Encodage correct de la requête
+            JsonObject response = null;
+
+            // Traitement selon le type de recherche
             switch (searchType.toLowerCase()) {
                 case "character":
-                    return fetchAndAddResults(query, "character", false);
+                    response = comicVineApiClient.searchCharacterDetails(encodedQuery);  // Recherche par personnage
+                    break;
 
                 case "title":
-                    return fetchAndAddResults(query, "title", false);
+                    response = comicVineApiClient.searchComicsByTitle(encodedQuery);  // Recherche par titre
+                    break;
 
                 case "author":
-                    return fetchAndAddResults(query, "author", true);
+                    response = comicVineApiClient.searchPublisherByName(encodedQuery);  // Recherche par auteur (éditeur)
+                    break;
 
                 case "all":
-                    allResults.addAll(fetchAndAddResults(query, "character", false));
-                    allResults.addAll(fetchAndAddResults(query, "title", false));
-                    allResults.addAll(fetchAndAddResults(query, "author", true));
-                    return allResults;
+                    response = comicVineApiClient.searchComicsByTitle(encodedQuery);  // Recherche générale par titre
+                    break;
 
                 case "recommendations":
-                    return fetchAndAddResults("", "recommendations", false);
+                    response = comicVineApiClient.getLatestVolumes();  // Récupérer les derniers volumes (recommandations)
+                    break;
 
                 default:
                     throw new IllegalArgumentException("Type de recherche invalide : " + searchType);
             }
+
+            // Vérification si les résultats existent
+            if (response == null || !response.has("results")) {
+                return allResults;  // Retourne un tableau vide si aucun résultat
+            }
+
+            JsonArray results = response.getAsJsonArray("results");
+            if (results != null && results.size() > 0) {
+                for (var element : results) {
+                    JsonObject item = element.getAsJsonObject();
+                    item.addProperty("isPublisher", searchType.equals("author"));  // Ajout d'un indicateur pour l'éditeur
+                    allResults.add(item);
+                }
+            }
+
         } catch (Exception e) {
-            throw new RuntimeException("Erreur lors de la recherche des données : " + e.getMessage());
-        }
-    }
-
-    private JsonArray fetchAndAddResults(String query, String type, boolean isPublisher) {
-        JsonArray results = new JsonArray();
-        JsonObject response;
-
-        // Appel du bon service en fonction du type
-        switch (type) {
-            case "character":
-                response = comicVineApiClient.searchCharacterDetails(query);
-                break;
-
-            case "title":
-                response = comicVineApiClient.searchComicsByTitle(query);
-                break;
-
-            case "author":
-                response = comicVineApiClient.searchPublisherByName(query);
-                break;
-
-            case "recommendations":
-                response = comicVineApiClient.getLatestVolumes();
-                break;
-
-            default:
-                throw new IllegalArgumentException("Type de recherche invalide : " + type);
+            System.out.println("Erreur lors de la recherche API pour la requête : " + query);
+            e.printStackTrace();  // Afficher l'erreur si quelque chose va mal
         }
 
-        // Gestion des résultats null ou vides
-        if (response == null || !response.has("results")) {
-            throw new RuntimeException("Aucun résultat trouvé pour : " + query + " (" + type + ")");
-        }
-
-        JsonArray fetchedResults = response.getAsJsonArray("results");
-        for (var element : fetchedResults) {
-            JsonObject item = element.getAsJsonObject();
-            item.addProperty("isPublisher", isPublisher);  // Ajoute l'information pour le front-end
-            results.add(item);
-        }
-
-        return results;
+        return allResults;
     }
 }
