@@ -19,7 +19,7 @@ public class ComicVineApiClient {
     @Value("${comicvine.api.key}")
     private String apiKey;
 
-    private static final int MAX_RETRIES = 3;  // Nombre maximal de tentatives en cas d'erreur
+    private static final int MAX_RETRIES = 3;
 
     public JsonObject sendRequest(String endpoint) {
         StringBuilder result = new StringBuilder();
@@ -46,8 +46,7 @@ public class ComicVineApiClient {
                     throw new RuntimeException("Erreur lors de l'envoi de la requête : " + e.getMessage());
                 }
                 try {
-                    // Attendre avant de réessayer
-                    Thread.sleep(2000);  // Attendre 2 secondes avant de réessayer
+                    Thread.sleep((long) (Math.pow(2, attempt) * 100)); // Backoff exponentiel
                 } catch (InterruptedException ie) {
                     throw new RuntimeException("Erreur lors de l'attente avant de réessayer : " + ie.getMessage());
                 }
@@ -58,19 +57,19 @@ public class ComicVineApiClient {
 
     public JsonObject searchComicsByTitle(String title) {
         String encodedTitle = title.replace(" ", "%20");
-        String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&filter=name:" + encodedTitle;
+        String endpoint = apiUrl + "/volumes/?api_key=" + apiKey + "&format=json&filter=name:" + encodedTitle + "&limit=10";
         return sendRequest(endpoint);
     }
 
     public JsonObject searchCharacterDetails(String characterName) {
         String encodedCharacter = characterName.replace(" ", "%20");
-        String endpoint = apiUrl + "/characters/?api_key=" + apiKey + "&format=json&filter=name:" + encodedCharacter;
+        String endpoint = apiUrl + "/characters/?api_key=" + apiKey + "&format=json&filter=name:" + encodedCharacter + "&limit=10";
         return sendRequest(endpoint);
     }
 
     public JsonObject searchPublisherByName(String publisherName) {
         String encodedPublisher = publisherName.replace(" ", "%20");
-        String endpoint = apiUrl + "/publishers/?api_key=" + apiKey + "&format=json&filter=name:" + encodedPublisher;
+        String endpoint = apiUrl + "/publishers/?api_key=" + apiKey + "&format=json&filter=name:" + encodedPublisher + "&limit=10";
         return sendRequest(endpoint);
     }
 
