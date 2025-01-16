@@ -1,51 +1,48 @@
+// backend/domain/User.java
 package backend.domain;
 
-import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "users")
 public class User {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Utilisation de IDENTITY pour SQLite
-    private Long id;
+    private String id;
 
-    @Column(nullable = false, unique = true)
-    private String identifiant;
+    private String password;
 
-    @Column(name = "mot_de_passe", nullable = false)
-    private String motDePasse;
-
-    // Constructeurs
-    public User() {
-    }
-
-    public User(String identifiant, String motDePasse) {
-        this.identifiant = identifiant;
-        this.motDePasse = motDePasse;
-    }
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<UserComic> userComics = new ArrayList<>();
 
     // Getters et Setters
-
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public String getIdentifiant() {
-        return identifiant;
+    public void setId(String id) {
+        this.id = id;
     }
 
-    public void setIdentifiant(String identifiant) {
-        this.identifiant = identifiant;
+    public String getPassword() {
+        return password;
     }
 
-    public String getMotDePasse() {
-        return motDePasse;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
-    public void setMotDePasse(String motDePasse) {
-        this.motDePasse = motDePasse;
+    public List<UserComic> getUserComics() {
+        return userComics;
     }
 
-    // Optionnel : toString, equals, hashCode
+    public void setUserComics(List<UserComic> userComics) {
+        this.userComics = userComics;
+    }
 }

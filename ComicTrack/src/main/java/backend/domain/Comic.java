@@ -1,28 +1,28 @@
+// backend/domain/Comic.java
 package backend.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 @Entity
 public class Comic {
-
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String title;
-
     private String description;
-
-    @Temporal(TemporalType.DATE)
-    private Date publishDate;
-
-    private String isbn;
-
-    @Lob
-    @Column(columnDefinition = "TEXT")
     private String coverImage;
+    private String author;
+    private LocalDate releaseDate; // Remplacement par LocalDate
+    private String publisher;
+
+    // Getters et Setters
 
     public Long getId() {
         return id;
@@ -48,27 +48,37 @@ public class Comic {
         this.description = description;
     }
 
-    public Date getPublishDate() {
-        return publishDate;
-    }
-
-    public void setPublishDate(Date publishDate) {
-        this.publishDate = publishDate;
-    }
-
-    public String getIsbn() {
-        return isbn;
-    }
-
-    public void setIsbn(String isbn) {
-        this.isbn = isbn;
-    }
-
     public String getCoverImage() {
         return coverImage;
     }
 
     public void setCoverImage(String coverImage) {
         this.coverImage = coverImage;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    public String getReleaseDate() {
+        return releaseDate != null ? releaseDate.format(DATE_FORMATTER) : null;
+    }
+
+    public void setReleaseDate(String releaseDate) {
+        this.releaseDate = releaseDate != null ? LocalDate.parse(releaseDate, DATE_FORMATTER) : null;
+    }
+
+    public String getPublisher() {
+        return publisher;
+    }
+
+    public void setPublisher(String publisher) {
+        this.publisher = publisher;
     }
 }

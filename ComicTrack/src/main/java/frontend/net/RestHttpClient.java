@@ -115,4 +115,38 @@ public class RestHttpClient {
             }
         }
     }
+
+    public static String sendPostJson(String urlString, String jsonBody) throws Exception {
+        URL url = new URL(urlString);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setDoOutput(true);
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("Content-Type", "application/json; utf-8");
+        conn.setRequestProperty("Accept", "application/json");
+
+        try(OutputStream os = conn.getOutputStream()) {
+            byte[] input = jsonBody.getBytes(StandardCharsets.UTF_8);
+            os.write(input, 0, input.length);
+        }
+
+        int code = conn.getResponseCode();
+        if (code >= 200 && code < 300) {
+            // Lire la réponse si nécessaire
+            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+            StringBuilder response = new StringBuilder();
+            String responseLine;
+            while ((responseLine = br.readLine()) != null) {
+                response.append(responseLine.trim());
+            }
+            return response.toString();
+        } else {
+            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), StandardCharsets.UTF_8));
+            StringBuilder errorResponse = new StringBuilder();
+            String responseLine;
+            while ((responseLine = br.readLine()) != null) {
+                errorResponse.append(responseLine.trim());
+            }
+            throw new RuntimeException("Échec : Code d'erreur HTTP : " + code + " - " + errorResponse.toString());
+        }
+    }
 }

@@ -14,6 +14,8 @@ import frontend.ui.component.Sidebar;
 import javax.swing.*;
 import javax.swing.border.LineBorder;
 import java.awt.*;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,8 +39,8 @@ public class Application extends JFrame implements CommandLineRunner {
     private final JPanel content = new JPanel(new BorderLayout());
 
     // Composants
-    private final Header header = new Header(nom, primary, customFont);
-    private final Sidebar sidebar = new Sidebar(primary, customFont);
+    private final Header header;
+    private final Sidebar sidebar;
     private JScrollPane scrollPane;
     private JPanel comicsPanel;
     private JPanel loadingPanel;  // Panneau de chargement
@@ -54,6 +56,7 @@ public class Application extends JFrame implements CommandLineRunner {
 
     // Connexion
     private boolean connected = false;
+    private String identifiant;
 
     // Service pour les recherches (injecté par Spring)
     private final ComicSearcherService comicSearcherService;
@@ -64,6 +67,10 @@ public class Application extends JFrame implements CommandLineRunner {
     @Autowired
     public Application(ComicSearcherService comicSearcherService) {
         this.comicSearcherService = comicSearcherService;
+
+        // Initialisation des composants
+        header = new Header(nom, primary, customFont);
+        sidebar = new Sidebar(primary, customFont, this);
 
         // Configuration de la JFrame (sans la rendre visible ici)
         setName(this.nom);
@@ -235,7 +242,6 @@ public class Application extends JFrame implements CommandLineRunner {
         content.repaint();
     }
 
-
     /**
      * Crée le panneau de pagination (Précédent / Suivant).
      */
@@ -356,7 +362,21 @@ public class Application extends JFrame implements CommandLineRunner {
                                 ? jsonObject.getAsJsonObject("image").get("original_url").getAsString()
                                 : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
 
-                        Map<String, Object> comicData = Map.of("name", title, "image", jsonObject.get("image"));
+                        // Assure-toi que l'ID est traité comme un Long
+                        Long idLong;
+                        try {
+                            idLong = jsonObject.get("id").getAsLong();
+                        } catch (NumberFormatException | UnsupportedOperationException e) {
+                            // Si l'ID n'est pas un Long, le traiter comme null ou une valeur par défaut
+                            idLong = null;
+                        }
+
+                        Map<String, Object> comicData = Map.of(
+                                "id", idLong,
+                                "name", title,
+                                "image", coverUrl // Assure-toi que 'image' est une chaîne de caractères
+                        );
+                        System.out.println("Création de comicData : " + comicData);
                         comics.add(new ComicCard(title, coverUrl, false, comicData, Application.this));
                     }
                 } catch (Exception e) {
@@ -396,9 +416,16 @@ public class Application extends JFrame implements CommandLineRunner {
         refreshContent();  // Rafraîchit l'affichage
     }
 
-
     public boolean isConnected() {
         return connected;
+    }
+
+    public String getIdentifiant() {
+        return identifiant;
+    }
+
+    public void setIdentifiant(String identifiant) {
+        this.identifiant = identifiant;
     }
 
     /**
@@ -406,5 +433,70 @@ public class Application extends JFrame implements CommandLineRunner {
      */
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
+    }
+
+    /**
+     * Affiche les listes en fonction de la catégorie sélectionnée depuis la sidebar.
+     *
+     * @param category La catégorie choisie : "Favoris", "À acheter", "À lire", "En cours", "Lu".
+     */
+    public void afficherListe(String category) {
+        showLoading();
+
+        new SwingWorker<List<ComicCard>, Void>() {
+            @Override
+            protected List<ComicCard> doInBackground() {
+                List<ComicCard> comics = new ArrayList<>();
+                try {
+                    // Exemple d'appel pour récupérer la liste de la catégorie
+                    JsonArray results = comicSearcherService.fetchDetails("", category.toLowerCase());
+
+                    for (JsonElement element : results) {
+                        JsonObject jsonObject = element.getAsJsonObject();
+                        String title = jsonObject.has("name")
+                                ? jsonObject.get("name").getAsString()
+                                : "Titre inconnu";
+
+                        String coverUrl = jsonObject.has("image")
+                                ? jsonObject.getAsJsonObject("image").get("original_url").getAsString()
+                                : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
+
+                        // Assure-toi que l'ID est traité comme un Long
+                        Long idLong;
+                        try {
+                            idLong = jsonObject.get("id").getAsLong();
+                        } catch (NumberFormatException | UnsupportedOperationException e) {
+                            // Si l'ID n'est pas un Long, le traiter comme null ou une valeur par défaut
+                            idLong = null;
+                        }
+
+                        Map<String, Object> comicData = Map.of(
+                                "id", idLong,
+                                "name", title,
+                                "image", coverUrl // Assure-toi que 'image' est une chaîne de caractères
+                        );
+                        System.out.println("Création de comicData : " + comicData);
+                        comics.add(new ComicCard(title, coverUrl, false, comicData, Application.this));
+                    }
+                } catch (Exception e) {
+                    JOptionPane.showMessageDialog(null,
+                            "Erreur lors de la récupération des données pour la catégorie " + category + " : " + e.getMessage());
+                }
+                return comics;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    List<ComicCard> comics = get();
+                    afficherComics(comics);
+                } catch (Exception e) {
+                    JOptionPane.showMessageDialog(null,
+                            "Erreur lors de l'affichage des résultats pour la catégorie " + category + ".");
+                } finally {
+                    hideLoading();
+                }
+            }
+        }.execute();
     }
 }
