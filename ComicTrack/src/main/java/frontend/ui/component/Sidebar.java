@@ -81,6 +81,14 @@ public class Sidebar extends JPanel {
             });
         }
 
+		// MODIFICATION : Action spécifique pour le bouton "Favoris"
+		if (category.equals("Favoris")) {
+			categoryButton.addActionListener(e -> {
+				Application app = (Application) SwingUtilities.getWindowAncestor(Sidebar.this);
+				app.showFavorisView(); // Appeler la méthode pour afficher FavorisView
+			});
+		}
+
 			add(categoryButton);
 			add(Box.createVerticalStrut(10));
 		}

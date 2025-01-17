@@ -18,7 +18,7 @@ public class FavorisView extends JPanel {
         setLayout(new BorderLayout());
         
         // Ajouter un titre
-        JLabel title = new JLabel("Voici ma liste de mes comics Favoris", SwingConstants.CENTER);
+        JLabel title = new JLabel("Voici la liste de mes comics favoris", SwingConstants.CENTER);
         title.setFont(new Font("Sans Serif", Font.BOLD, 30));
         title.setForeground(Color.WHITE);
         

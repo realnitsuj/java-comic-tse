@@ -47,6 +47,7 @@ import frontend.ui.component.ComicCard;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
 import frontend.ui.views.AcheterView;
+import frontend.ui.views.FavorisView;
 
 /**
  * Classe principale de l'application Swing avec intégration Spring Boot.
@@ -435,6 +436,15 @@ public class Application extends JFrame implements CommandLineRunner {
     public void showAcheterView() {
         content.removeAll(); // Nettoyer la zone de contenu
         content.add(new AcheterView(), BorderLayout.CENTER); // Ajouter la vue AcheterView
+        content.revalidate(); // Rafraîchir l'affichage
+        content.repaint();
+    }
+      /**
+     * Méthode pour afficher la vue "Favoris".
+     */
+    public void showFavorisView() {
+        content.removeAll(); // Nettoyer la zone de contenu
+        content.add(new FavorisView(), BorderLayout.CENTER); // Ajouter la vue FavorisView
         content.revalidate(); // Rafraîchir l'affichage
         content.repaint();
     }
