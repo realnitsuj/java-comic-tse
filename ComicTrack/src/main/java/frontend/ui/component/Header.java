@@ -147,6 +147,8 @@ public class Header extends JPanel {
 		sInscrire.setMaximumSize(btnDim);
 		seConnecter.setPreferredSize(btnDim);
 		seConnecter.setMaximumSize(btnDim);
+		seDeconnecter.setPreferredSize(btnDim);
+		seDeconnecter.setMaximumSize(btnDim);
 
 		// PanelDroite pour aligner tout à droite
 		JPanel panelDroite = new JPanel();
