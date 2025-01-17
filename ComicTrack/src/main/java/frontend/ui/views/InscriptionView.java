@@ -1,10 +1,23 @@
 package frontend.ui.views;
 
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+
 import frontend.ui.Application;
 import frontend.ui.component.Header;
 
-import javax.swing.*;
-import java.awt.*;
+
 
 /**
  * Fenêtre d'Inscription.
@@ -13,13 +26,13 @@ public class InscriptionView extends JFrame {
 
     private final Font customFont = new Font("Sans Serif", Font.PLAIN, 18);
     private final Application mainApp;
-    private JLabel lblMessage; // Ajout du JLabel pour les messages
+    private JLabel lblMessage; // Label pour afficher les messages d'erreur
 
     public InscriptionView(Application mainApp) {
         this.mainApp = mainApp;
 
         setTitle("Inscription");
-        setSize(500, 400); // Augmenter la taille pour accueillir le JLabel
+        setSize(500, 400); 
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
@@ -69,12 +82,26 @@ public class InscriptionView extends JFrame {
         gbc.anchor = GridBagConstraints.LINE_START;
         mainPanel.add(txtMotDePasse, gbc);
 
-        // Label pour les messages
-        lblMessage = new JLabel(" "); // Initialiser avec un espace pour éviter le saut de ligne
-        lblMessage.setForeground(Color.RED); // Couleur par défaut pour les erreurs
-        lblMessage.setFont(customFont.deriveFont(Font.PLAIN, 14));
+        // Champ Confirmation de mot de passe
+        JLabel lblConfirmMotDePasse = new JLabel("Confirmer le mot de passe : ");
+        lblConfirmMotDePasse.setForeground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 3;
+        gbc.anchor = GridBagConstraints.LINE_END;
+        mainPanel.add(lblConfirmMotDePasse, gbc);
+
+        JPasswordField txtConfirmMotDePasse = new JPasswordField(20);
+        gbc.gridx = 1;
+        gbc.gridy = 3;
+        gbc.anchor = GridBagConstraints.LINE_START;
+        mainPanel.add(txtConfirmMotDePasse, gbc);
+
+        // Label pour les messages d'erreur
+        lblMessage = new JLabel(" "); // Initialisation avec un espace pour éviter le saut de ligne
+        lblMessage.setForeground(Color.RED); // Couleur rouge pour les messages d'erreur
+        lblMessage.setFont(customFont.deriveFont(Font.PLAIN, 14));
+        gbc.gridx = 0;
+        gbc.gridy = 4;
         gbc.gridwidth = 2;
         mainPanel.add(lblMessage, gbc);
 
@@ -86,6 +113,7 @@ public class InscriptionView extends JFrame {
         btnAnnuler.setFont(customFont);
         btnAnnuler.addActionListener(Header.AuthListener::clicAnnuler);
 
+
         JButton btnSeConnecter = new JButton("Se connecter");
         btnSeConnecter.setFont(customFont);
         // On passe ActionEvent + mainApp + lblMessage
@@ -93,17 +121,24 @@ public class InscriptionView extends JFrame {
 
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);
-        // On passe txtIdentifiant, txtMotDePasse + mainApp + lblMessage
-        btnValider.addActionListener(e ->
-                Header.AuthListener.clicValiderInscription(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
-        );
+        btnValider.addActionListener(e -> {
+            String motDePasse = new String(txtMotDePasse.getPassword());
+            String confirmMotDePasse = new String(txtConfirmMotDePasse.getPassword());
+
+            if (!motDePasse.equals(confirmMotDePasse)) {
+                lblMessage.setText("Les mots de passe ne correspondent pas.");
+            } else {
+                lblMessage.setText(" "); // Réinitialiser le message en cas de succès
+                Header.AuthListener.clicValiderInscription(txtIdentifiant, txtMotDePasse, mainApp, lblMessage);
+            }
+        });
 
         buttonPanel.add(btnAnnuler);
         buttonPanel.add(btnSeConnecter);
         buttonPanel.add(btnValider);
 
         gbc.gridx = 0;
-        gbc.gridy = 4;
+        gbc.gridy = 5;
         gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.CENTER;
         mainPanel.add(buttonPanel, gbc);
