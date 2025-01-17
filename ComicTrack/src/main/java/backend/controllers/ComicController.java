@@ -28,9 +28,10 @@ public class ComicController {
             CompletableFuture<JsonArray> characterFuture = CompletableFuture.supplyAsync(() -> comicSearcherService.fetchDetails(query, "character"));
             CompletableFuture<JsonArray> titleFuture = CompletableFuture.supplyAsync(() -> comicSearcherService.fetchDetails(query, "title"));
             CompletableFuture<JsonArray> authorFuture = CompletableFuture.supplyAsync(() -> comicSearcherService.fetchDetails(query, "author"));
+            CompletableFuture<JsonArray> recommendationsFuture = CompletableFuture.supplyAsync(() -> comicSearcherService.fetchDetails(query, "recommendations"));
 
             if (type.equalsIgnoreCase("all")) {
-                CompletableFuture.allOf(characterFuture, titleFuture, authorFuture).join();
+                CompletableFuture.allOf(characterFuture, titleFuture, authorFuture, recommendationsFuture).join();
                 allResults.addAll(characterFuture.join());
                 allResults.addAll(titleFuture.join());
                 allResults.addAll(authorFuture.join());
@@ -44,6 +45,9 @@ public class ComicController {
                         break;
                     case "author":
                         allResults.addAll(authorFuture.join());
+                        break;
+                    case "recommendations":
+                        allResults.addAll(recommendationsFuture.join());
                         break;
                     default:
                         return ResponseEntity.badRequest().body(null);

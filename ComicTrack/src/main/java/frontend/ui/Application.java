@@ -8,6 +8,8 @@ import backend.dto.Origin;
 import backend.dto.Publisher;
 import backend.service.comic.ComicSearcherService;
 import backend.service.user.UserService;
+import com.google.gson.*;
+import frontend.net.RestHttpClient;
 import frontend.ui.component.ComicCard;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
@@ -23,9 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -51,8 +51,8 @@ public class Application extends JFrame implements CommandLineRunner {
     private final JPanel content = new JPanel(new BorderLayout());
 
     // Composants
-    private final Header header = new Header(nom, primary, customFont, this);
-    private final Sidebar sidebar = new Sidebar(primary, customFont);
+    private final Header header;
+    private final Sidebar sidebar;
     private JScrollPane scrollPane;
     private JPanel comicsPanel;
     private JPanel loadingPanel;  // Panneau de chargement
@@ -125,6 +125,9 @@ public class Application extends JFrame implements CommandLineRunner {
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
 
+        // On passe l'instance d'Application au Header
+        header.setParentApp(this);
+
         // Configuration finale de la fenêtre (sans la rendre visible ici)
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -182,7 +185,7 @@ public class Application extends JFrame implements CommandLineRunner {
     /**
      * Affiche le panneau de chargement (overlay) sur la zone de contenu.
      */
-    public void showLoading() {
+    private void showLoading() {
         if (loadingPanel == null) {
             loadingPanel = new JPanel();
             loadingPanel.setBackground(new Color(0, 0, 0, 150));
@@ -360,73 +363,42 @@ public class Application extends JFrame implements CommandLineRunner {
      * Lance la recherche "recommendations" via le comicSearcher.
      */
     private void fetchRecommandations() {
-        showLoading();
-
-        new SwingWorker<List<ComicCard>, Void>() {
+        new SwingWorker<Void, Void>() {
             @Override
-            protected List<ComicCard> doInBackground() {
-                List<ComicCard> comics = new ArrayList<>();
+            protected Void doInBackground() {
                 try {
-                    JsonArray results = comicSearcherService.fetchDetails("", "recommendations");
+                    // Appeler le service avec "recommendations"
+                    String response = RestHttpClient.sendGet("http://localhost:8080/comics/search?query=&type=recommendations");
 
-                    for (JsonElement element : results) {
+                    // Convertir la réponse en JSON
+                    JsonArray jsonArray = JsonParser.parseString(response).getAsJsonArray();
+                    List<ComicCard> comics = new ArrayList<>();
+
+                    for (JsonElement element : jsonArray) {
                         JsonObject jsonObject = element.getAsJsonObject();
-                        String title = jsonObject.has("name")
-                                ? jsonObject.get("name").getAsString()
-                                : "Titre inconnu";
 
-                        String coverUrl = jsonObject.has("image") && !jsonObject.get("image").isJsonNull()
-                                ? jsonObject.getAsJsonObject("image").has("original_url")
+                        // Récupérer les données nécessaires
+                        String title = jsonObject.has("name") ? jsonObject.get("name").getAsString() : "Titre inconnu";
+                        String coverUrl = jsonObject.has("image")
                                 ? jsonObject.getAsJsonObject("image").get("original_url").getAsString()
-                                : "https://via.placeholder.com/250x350.png?text=Image+non+disponible"
                                 : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
 
-                        // Assure-toi que l'ID est traité comme un Long
-                        Long externalIdLong;
-                        try {
-                            externalIdLong = jsonObject.has("external_id") && !jsonObject.get("external_id").isJsonNull()
-                                    ? jsonObject.get("external_id").getAsLong()
-                                    : null;
-                        } catch (NumberFormatException | UnsupportedOperationException e) {
-                            // Si l'ID n'est pas un Long, le traiter comme null ou une valeur par défaut
-                            externalIdLong = null;
-                        }
-
-                        // Créer une Map pour image avec 'original_url'
-                        Map<String, Object> imageMap = new HashMap<>();
-                        if (coverUrl != null) {
-                            imageMap.put("original_url", coverUrl);
-                        }
-
-                        Map<String, Object> comicData = Map.of(
-                                "externalId", externalIdLong,
-                                "name", title,
-                                "image", imageMap // 'image' est une Map avec les URLs
-                        );
-                        System.out.println("Création de comicData : " + comicData);
+                        // Construire la ComicCard
+                        Map<String, Object> comicData = new Gson().fromJson(jsonObject, Map.class);
                         comics.add(new ComicCard(title, coverUrl, false, comicData, Application.this));
                     }
-                } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null,
-                            "Erreur lors de la récupération des recommandations : " + e.getMessage());
-                }
-                return comics;
-            }
 
-            @Override
-            protected void done() {
-                try {
-                    List<ComicCard> comics = get();
-                    afficherComics(comics);
+                    // Afficher les résultats
+                    SwingUtilities.invokeLater(() -> afficherComics(comics));
+
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null,
-                            "Erreur lors de l'affichage des résultats.");
-                } finally {
-                    hideLoading();
+                    JOptionPane.showMessageDialog(null, "Erreur lors de la récupération des recommandations : " + e.getMessage());
                 }
+                return null;
             }
         }.execute();
     }
+
 
     /**
      * Définit l'utilisateur comme connecté => sidebar visible si true, masquée si false.
@@ -436,7 +408,6 @@ public class Application extends JFrame implements CommandLineRunner {
     public void setConnected(boolean isConnected) {
         this.connected = isConnected;
         sidebar.setVisible(isConnected);
-        header.updateConnexion();
 
         // Mise à jour immédiate de toutes les "ComicCard"
         for (ComicCard card : allComics) {
