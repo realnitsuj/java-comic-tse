@@ -1,7 +1,22 @@
 package frontend.ui.component;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+
+import frontend.ui.Application;
 
 public class Sidebar extends JPanel {
 
@@ -57,6 +72,14 @@ public class Sidebar extends JPanel {
 					categoryButton.setForeground(TEXT_COLOR);
 				}
 			});
+
+			        // MODIFICATION : Action spécifique pour le bouton "À acheter"
+        if (category.equals("À acheter")) {
+            categoryButton.addActionListener(e -> {
+                Application app = (Application) SwingUtilities.getWindowAncestor(Sidebar.this);
+                app.showAcheterView(); // Appeler la méthode pour afficher AcheterView
+            });
+        }
 
 			add(categoryButton);
 			add(Box.createVerticalStrut(10));

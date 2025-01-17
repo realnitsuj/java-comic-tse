@@ -12,7 +12,7 @@ public class AcheterView extends JPanel {
 
     public AcheterView() {
         // Définir la couleur de fond (violette)
-        setBackground(new Color(128, 0, 128)); // Code couleur violet
+        setBackground(new Color(109, 49, 162)); // Code couleur violet
         
         // Utiliser un layout pour centrer le contenu
         setLayout(new BorderLayout());

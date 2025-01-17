@@ -1,25 +1,52 @@
 package frontend.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+import javax.swing.UIManager;
+import javax.swing.border.LineBorder;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 import backend.service.comic.ComicSearcherService;
 import frontend.ui.component.ComicCard;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
-
-import javax.swing.*;
-import javax.swing.border.LineBorder;
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import frontend.ui.views.AcheterView;
 
 /**
  * Classe principale de l'application Swing avec intégration Spring Boot.
@@ -397,9 +424,22 @@ public class Application extends JFrame implements CommandLineRunner {
     }
 
 
+
     public boolean isConnected() {
         return connected;
     }
+
+     /**
+     * Méthode pour afficher la vue "À acheter".
+     */
+    public void showAcheterView() {
+        content.removeAll(); // Nettoyer la zone de contenu
+        content.add(new AcheterView(), BorderLayout.CENTER); // Ajouter la vue AcheterView
+        content.revalidate(); // Rafraîchir l'affichage
+        content.repaint();
+    }
+
+
 
     /**
      * Point d'entrée principal de l'application.
