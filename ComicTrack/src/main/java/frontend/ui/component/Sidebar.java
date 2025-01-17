@@ -1,10 +1,16 @@
 package frontend.ui.component;
 
+import com.google.gson.*;
 import frontend.net.RestHttpClient;
 import frontend.ui.Application;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
 import javax.swing.*;
 import java.awt.*;
+import java.util.Map;
 
 public class Sidebar extends JPanel {
 
@@ -63,7 +69,7 @@ public class Sidebar extends JPanel {
                 }
             });
 
-            categoryButton.addActionListener(e -> afficherListe(category));
+            categoryButton.addActionListener(e -> construireVignetteSimple(category));
 
             add(categoryButton);
             add(Box.createVerticalStrut(10));
@@ -80,6 +86,78 @@ public class Sidebar extends JPanel {
             JOptionPane.showMessageDialog(this, "Erreur lors de l'affichage : " + e.getMessage());
         }
     }
+
+    private void construireVignetteSimple(String category) {
+        try {
+            String status = convertirCategorieEnStatus(category);
+            String url = "http://localhost:8080/users/" + parentApp.getIdentifiant() + "/comics?status=" + status;
+            String response = RestHttpClient.sendGet(url);
+
+            // LOG POUR DEBUG
+            System.out.println("Réponse brute de l'API : " + response);
+
+            JsonArray jsonArray = JsonParser.parseString(response).getAsJsonArray();
+            List<ComicCard> comics = new ArrayList<>();
+
+            for (JsonElement element : jsonArray) {
+                JsonObject jsonObject = element.getAsJsonObject();
+
+                // Vérifier si l'objet contient "comic"
+                if (!jsonObject.has("comic") || jsonObject.get("comic").isJsonNull()) {
+                    System.out.println("L'objet JSON ne contient pas de champ 'comic' ou il est null.");
+                    continue; // Passer au prochain élément si 'comic' n'est pas présent
+                }
+
+                JsonObject comicObject = jsonObject.getAsJsonObject("comic");
+
+                // Récupérer le titre depuis 'comic.title'
+                String title = comicObject.has("title") && !comicObject.get("title").isJsonNull()
+                        ? comicObject.get("title").getAsString()
+                        : "Titre inconnu";
+
+                // Récupérer l'URL de couverture depuis 'comic.coverImage'
+                String coverUrl = comicObject.has("coverImage") && !comicObject.get("coverImage").isJsonNull()
+                        ? comicObject.get("coverImage").getAsString()
+                        : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
+
+                // Créer une Map pour image avec 'original_url' (si nécessaire)
+                Map<String, Object> imageMap = new HashMap<>();
+                if (coverUrl != null) {
+                    imageMap.put("original_url", coverUrl);
+                }
+
+                // Créer une Map pour comicData en incluant les détails nécessaires
+                Map<String, Object> comicData = new HashMap<>();
+                comicData.put("id", jsonObject.has("id") && !jsonObject.get("id").isJsonNull()
+                        ? jsonObject.get("id").getAsLong()
+                        : null);
+                comicData.put("externalId", comicObject.has("externalId") && !comicObject.get("externalId").isJsonNull()
+                        ? comicObject.get("externalId").getAsLong()
+                        : null);
+                comicData.put("title", title);
+                comicData.put("name", title); // Assurer que 'name' existe pour la compatibilité
+                comicData.put("image", imageMap);
+
+                // Ajouter d'autres champs si nécessaire (description, etc.)
+                comicData.put("description", comicObject.has("description") && !comicObject.get("description").isJsonNull()
+                        ? comicObject.get("description").getAsString()
+                        : "Pas de description disponible");
+
+                System.out.println("Création de comicData : " + comicData);
+
+                comics.add(new ComicCard(title, coverUrl, false, comicData, parentApp));
+            }
+
+            parentApp.afficherComics(comics);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erreur lors de l'affichage des vignettes : " + e.getMessage());
+            e.printStackTrace(); // LOG POUR DEBUG
+        }
+    }
+
+
+
+
 
     private String convertirCategorieEnStatus(String category) {
         switch (category) {

@@ -1,39 +1,34 @@
 // backend/dto/Publisher.java
 package backend.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 public class Publisher {
-    private String apiDetailUrl;
-    private Double id;
+    private Long externalId;
     private String name;
+    private String apiDetailUrl;
 
     // Getters et Setters
 
-    public String getApiDetailUrl() {
-        return apiDetailUrl;
+    public Long getExternalId() {
+        return externalId;
     }
 
-    @JsonProperty("api_detail_url")
-    public void setApiDetailUrl(String apiDetailUrl) {
-        this.apiDetailUrl = apiDetailUrl;
-    }
-
-    public Double getId() {
-        return id;
-    }
-
-    @JsonProperty("id")
-    public void setId(Double id) {
-        this.id = id;
+    public void setExternalId(Long externalId) {
+        this.externalId = externalId;
     }
 
     public String getName() {
         return name;
     }
 
-    @JsonProperty("name")
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getApiDetailUrl() {
+        return apiDetailUrl;
+    }
+
+    public void setApiDetailUrl(String apiDetailUrl) {
+        this.apiDetailUrl = apiDetailUrl;
     }
 }

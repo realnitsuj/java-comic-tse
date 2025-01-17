@@ -1,3 +1,4 @@
+// frontend/net/RestHttpClient.java
 package frontend.net;
 
 import java.io.BufferedReader;
@@ -15,138 +16,204 @@ import java.nio.charset.StandardCharsets;
 public class RestHttpClient {
 
     /**
-     * Méthode GET déjà existante dans votre projet
+     * Envoie une requête HTTP GET à l'URL spécifiée.
+     *
+     * @param urlStr L'URL à laquelle envoyer la requête GET.
+     * @return La réponse de la requête en tant que chaîne.
+     * @throws RestHttpClientException Si une erreur survient lors de l'envoi de la requête.
      */
-    public static String sendGet(String url) throws Exception {
-        HttpURLConnection con = null;
+    public static String sendGet(String urlStr) throws RestHttpClientException {
+        HttpURLConnection connection = null;
         try {
-            URL obj = new URL(url);
-            con = (HttpURLConnection) obj.openConnection();
-            con.setRequestMethod("GET");
-            con.setRequestProperty("User-Agent", "Mozilla/5.0");
+            // Validation de l'URL
+            if (urlStr == null || urlStr.isEmpty()) {
+                throw new IllegalArgumentException("L'URL ne peut pas être null ou vide.");
+            }
 
-            int responseCode = con.getResponseCode();
-            if (responseCode == HttpURLConnection.HTTP_OK ||
-                    responseCode == HttpURLConnection.HTTP_CREATED ||
-                    responseCode == HttpURLConnection.HTTP_BAD_REQUEST ||
-                    responseCode == HttpURLConnection.HTTP_NOT_FOUND ||
-                    responseCode == HttpURLConnection.HTTP_UNAUTHORIZED) { // 200, 201, 400, 404, 401
-                try (BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()))) {
-                    StringBuilder response = new StringBuilder();
-                    String inputLine;
-                    while ((inputLine = in.readLine()) != null) {
-                        response.append(inputLine);
-                    }
-                    return response.toString();
+            URL url = new URL(urlStr);
+            connection = (HttpURLConnection) url.openConnection();
+
+            // Configuration de la connexion
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+            connection.setConnectTimeout(5000); // 5 secondes
+            connection.setReadTimeout(5000);    // 5 secondes
+
+            int responseCode = connection.getResponseCode();
+
+            // Lecture de la réponse
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                    (responseCode >= 200 && responseCode < 300) ? connection.getInputStream() : connection.getErrorStream(),
+                    StandardCharsets.UTF_8))) {
+
+                StringBuilder response = new StringBuilder();
+                String inputLine;
+                while ((inputLine = in.readLine()) != null) {
+                    response.append(inputLine);
                 }
-            } else {
-                try (BufferedReader err = new BufferedReader(new InputStreamReader(con.getErrorStream()))) {
-                    StringBuilder errorResponse = new StringBuilder();
-                    String inputLine;
-                    while ((inputLine = err.readLine()) != null) {
-                        errorResponse.append(inputLine);
-                    }
-                    throw new RuntimeException("Échec de la requête GET : Code " + responseCode
-                            + " - " + errorResponse);
+
+                if (responseCode >= 200 && responseCode < 300) {
+                    return response.toString();
+                } else {
+                    throw new RestHttpClientException("Échec de la requête GET : Code " + responseCode
+                            + " - " + response.toString());
                 }
             }
+
+        } catch (Exception e) {
+            throw new RestHttpClientException("Erreur lors de l'envoi de la requête GET : " + e.getMessage(), e);
         } finally {
-            if (con != null) {
-                con.disconnect();
+            if (connection != null) {
+                connection.disconnect();
             }
         }
     }
 
     /**
-     * Méthode POST pour envoyer des paramètres en tant que corps de la requête.
+     * Envoie une requête HTTP POST avec des paramètres encodés en URL.
      *
-     * @param url           L'URL de la requête POST.
+     * @param urlStr        L'URL à laquelle envoyer la requête POST.
      * @param urlParameters Les paramètres de la requête au format "clé1=valeur1&clé2=valeur2".
-     * @return La réponse de la requête en tant que chaîne JSON.
-     * @throws Exception Si une erreur survient lors de l'envoi de la requête.
+     * @return La réponse de la requête en tant que chaîne.
+     * @throws RestHttpClientException Si une erreur survient lors de l'envoi de la requête.
      */
-    public static String sendPost(String url, String urlParameters) throws Exception {
-        HttpURLConnection con = null;
+    public static String sendPost(String urlStr, String urlParameters) throws RestHttpClientException {
+        HttpURLConnection connection = null;
         try {
-            byte[] postData = urlParameters.getBytes(StandardCharsets.UTF_8);
-            URL obj = new URL(url);
-            con = (HttpURLConnection) obj.openConnection();
-            con.setRequestMethod("POST");
-            con.setRequestProperty("User-Agent", "Mozilla/5.0");
-            con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            con.setRequestProperty("Content-Length", String.valueOf(postData.length));
-            con.setDoOutput(true); // Indique que nous allons envoyer des données
+            // Validation des entrées
+            if (urlStr == null || urlStr.isEmpty()) {
+                throw new IllegalArgumentException("L'URL ne peut pas être null ou vide.");
+            }
+            if (urlParameters == null) {
+                throw new IllegalArgumentException("Les paramètres de l'URL ne peuvent pas être null.");
+            }
 
-            // Écrire les paramètres dans le corps de la requête
-            try (OutputStream os = con.getOutputStream();
+            URL url = new URL(urlStr);
+            connection = (HttpURLConnection) url.openConnection();
+
+            // Configuration de la connexion
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            connection.setConnectTimeout(5000); // 5 secondes
+            connection.setReadTimeout(5000);    // 5 secondes
+            connection.setDoOutput(true);       // Indique que nous allons envoyer des données
+
+            // Écriture des paramètres dans le corps de la requête
+            try (OutputStream os = connection.getOutputStream();
                  BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, StandardCharsets.UTF_8))) {
                 writer.write(urlParameters);
                 writer.flush();
             }
 
-            int responseCode = con.getResponseCode();
-            if (responseCode == HttpURLConnection.HTTP_OK ||
-                    responseCode == HttpURLConnection.HTTP_CREATED ||
-                    responseCode == HttpURLConnection.HTTP_BAD_REQUEST ||
-                    responseCode == HttpURLConnection.HTTP_NOT_FOUND ||
-                    responseCode == HttpURLConnection.HTTP_UNAUTHORIZED) { // 200, 201, 400, 404, 401
-                try (BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()))) {
-                    StringBuilder response = new StringBuilder();
-                    String inputLine;
-                    while ((inputLine = in.readLine()) != null) {
-                        response.append(inputLine);
-                    }
-                    return response.toString();
+            int responseCode = connection.getResponseCode();
+
+            // Lecture de la réponse
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                    (responseCode >= 200 && responseCode < 300) ? connection.getInputStream() : connection.getErrorStream(),
+                    StandardCharsets.UTF_8))) {
+
+                StringBuilder response = new StringBuilder();
+                String inputLine;
+                while ((inputLine = in.readLine()) != null) {
+                    response.append(inputLine);
                 }
-            } else {
-                try (BufferedReader err = new BufferedReader(new InputStreamReader(con.getErrorStream()))) {
-                    StringBuilder errorResponse = new StringBuilder();
-                    String inputLine;
-                    while ((inputLine = err.readLine()) != null) {
-                        errorResponse.append(inputLine);
-                    }
-                    throw new RuntimeException("Échec de la requête POST : Code " + responseCode
-                            + " - " + errorResponse);
+
+                if (responseCode >= 200 && responseCode < 300) {
+                    return response.toString();
+                } else {
+                    throw new RestHttpClientException("Échec de la requête POST : Code " + responseCode
+                            + " - " + response.toString());
                 }
             }
+
+        } catch (Exception e) {
+            throw new RestHttpClientException("Erreur lors de l'envoi de la requête POST : " + e.getMessage(), e);
         } finally {
-            if (con != null) {
-                con.disconnect();
+            if (connection != null) {
+                connection.disconnect();
             }
         }
     }
 
-    public static String sendPostJson(String urlString, String jsonBody) throws Exception {
-        URL url = new URL(urlString);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setDoOutput(true);
-        conn.setRequestMethod("POST");
-        conn.setRequestProperty("Content-Type", "application/json; utf-8");
-        conn.setRequestProperty("Accept", "application/json");
+    /**
+     * Envoie une requête HTTP POST avec un corps JSON.
+     *
+     * @param urlStr   L'URL à laquelle envoyer la requête POST.
+     * @param jsonBody Le corps de la requête au format JSON.
+     * @return La réponse de la requête en tant que chaîne.
+     * @throws RestHttpClientException Si une erreur survient lors de l'envoi de la requête.
+     */
+    public static String sendPostJson(String urlStr, String jsonBody) throws RestHttpClientException {
+        HttpURLConnection connection = null;
+        try {
+            // Validation des entrées
+            if (urlStr == null || urlStr.isEmpty()) {
+                throw new IllegalArgumentException("L'URL ne peut pas être null ou vide.");
+            }
+            if (jsonBody == null) {
+                throw new IllegalArgumentException("Le corps JSON ne peut pas être null.");
+            }
 
-        try(OutputStream os = conn.getOutputStream()) {
-            byte[] input = jsonBody.getBytes(StandardCharsets.UTF_8);
-            os.write(input, 0, input.length);
+            URL url = new URL(urlStr);
+            connection = (HttpURLConnection) url.openConnection();
+
+            // Configuration de la connexion
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+            connection.setRequestProperty("Content-Type", "application/json; utf-8");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setConnectTimeout(5000); // 5 secondes
+            connection.setReadTimeout(5000);    // 5 secondes
+            connection.setDoOutput(true);       // Indique que nous allons envoyer des données
+
+            // Écriture du corps JSON dans la requête
+            try (OutputStream os = connection.getOutputStream()) {
+                byte[] input = jsonBody.getBytes(StandardCharsets.UTF_8);
+                os.write(input, 0, input.length);
+                os.flush();
+            }
+
+            int responseCode = connection.getResponseCode();
+
+            // Lecture de la réponse
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                    (responseCode >= 200 && responseCode < 300) ? connection.getInputStream() : connection.getErrorStream(),
+                    StandardCharsets.UTF_8))) {
+
+                StringBuilder response = new StringBuilder();
+                String inputLine;
+                while ((inputLine = in.readLine()) != null) {
+                    response.append(inputLine);
+                }
+
+                if (responseCode >= 200 && responseCode < 300) {
+                    return response.toString();
+                } else {
+                    throw new RestHttpClientException("Échec de la requête POST (JSON) : Code " + responseCode
+                            + " - " + response.toString());
+                }
+            }
+
+        } catch (Exception e) {
+            throw new RestHttpClientException("Erreur lors de l'envoi de la requête POST (JSON) : " + e.getMessage(), e);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    /**
+     * Classe d'exception personnalisée pour RestHttpClient.
+     */
+    public static class RestHttpClientException extends Exception {
+        public RestHttpClientException(String message) {
+            super(message);
         }
 
-        int code = conn.getResponseCode();
-        if (code >= 200 && code < 300) {
-            // Lire la réponse si nécessaire
-            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
-            StringBuilder response = new StringBuilder();
-            String responseLine;
-            while ((responseLine = br.readLine()) != null) {
-                response.append(responseLine.trim());
-            }
-            return response.toString();
-        } else {
-            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), StandardCharsets.UTF_8));
-            StringBuilder errorResponse = new StringBuilder();
-            String responseLine;
-            while ((responseLine = br.readLine()) != null) {
-                errorResponse.append(responseLine.trim());
-            }
-            throw new RuntimeException("Échec : Code d'erreur HTTP : " + code + " - " + errorResponse.toString());
+        public RestHttpClientException(String message, Throwable cause) {
+            super(message, cause);
         }
     }
 }
