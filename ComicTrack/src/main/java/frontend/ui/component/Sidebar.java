@@ -97,6 +97,14 @@ public class Sidebar extends JPanel {
 			});
 		}
 
+		// MODIFICATION : Action spécifique pour le bouton "À lire"
+		if (category.equals("À lire")) {
+			categoryButton.addActionListener(e -> {
+				Application app = (Application) SwingUtilities.getWindowAncestor(Sidebar.this);
+				app.showALireView(); // Appeler la méthode pour afficher ALireView
+			});
+		}
+
 			add(categoryButton);
 			add(Box.createVerticalStrut(10));
 		}
