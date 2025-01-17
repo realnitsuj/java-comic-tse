@@ -1,10 +1,15 @@
 package frontend.ui.views;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import frontend.net.RestHttpClient;
 import frontend.ui.Application;
 import frontend.ui.component.Header;
 
 import javax.swing.*;
 import java.awt.*;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Fenêtre de Connexion.
@@ -90,9 +95,7 @@ public class ConnexionView extends JFrame {
         JButton btnValider = new JButton("Valider");
         btnValider.setFont(customFont);
         // On passe le champ identifiant, mot de passe + mainApp + lblMessage
-        btnValider.addActionListener(e ->
-                Header.AuthListener.clicValiderConnexion(txtIdentifiant, txtMotDePasse, mainApp, lblMessage)
-        );
+        btnValider.addActionListener(e -> clicValiderConnexion(txtIdentifiant, txtMotDePasse, mainApp, lblMessage));
 
         buttonPanel.add(btnAnnuler);
         buttonPanel.add(btnSinscrire);
@@ -105,5 +108,54 @@ public class ConnexionView extends JFrame {
 
         add(mainPanel);
         setVisible(true);
+    }
+
+    /**
+     * Gère l'action de validation de la connexion.
+     */
+    private void clicValiderConnexion(JTextField txtIdentifiant,
+                                      JPasswordField txtMotDePasse,
+                                      Application mainApp,
+                                      JLabel lblMessage) {
+        String identifiant = txtIdentifiant.getText().trim();
+        String motDePasse = new String(txtMotDePasse.getPassword()).trim();
+
+        if (identifiant.isEmpty() || motDePasse.isEmpty()) {
+            lblMessage.setForeground(Color.RED);
+            lblMessage.setText("Veuillez renseigner l'identifiant et le mot de passe.");
+            return;
+        }
+
+        // Effectue la connexion avec l'identifiant et le mot de passe
+        try {
+            // Encodage des paramètres
+            String encodedIdentifiant = URLEncoder.encode(identifiant, StandardCharsets.UTF_8);
+            String encodedMotDePasse = URLEncoder.encode(motDePasse, StandardCharsets.UTF_8);
+
+            // Préparation de l'URL et des paramètres
+            String url = "http://localhost:8080/login";  // URL de l'API pour la connexion
+            String urlParameters = "identifiant=" + encodedIdentifiant +
+                    "&motDePasse=" + encodedMotDePasse;
+
+            // Effectuer la requête POST vers /login
+            String response = RestHttpClient.sendPost(url, urlParameters);
+            JsonObject jsonResponse = JsonParser.parseString(response).getAsJsonObject();
+
+            if ("OK".equalsIgnoreCase(jsonResponse.get("status").getAsString())) {
+                // Si la connexion est réussie, on met à jour l'ID utilisateur
+                mainApp.setIdentifiant(identifiant);  // L'identifiant est enregistré dans l'application
+                mainApp.setConnected(true);  // L'utilisateur est connecté
+                lblMessage.setForeground(new Color(0, 128, 0)); // Vert pour la réussite
+                lblMessage.setText("Connexion réussie !");
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(txtIdentifiant);
+                frame.dispose();
+            } else {
+                lblMessage.setForeground(Color.RED);
+                lblMessage.setText(jsonResponse.get("message").getAsString());
+            }
+        } catch (Exception ex) {
+            lblMessage.setForeground(Color.RED);
+            lblMessage.setText("Erreur lors de la connexion : " + ex.getMessage());
+        }
     }
 }

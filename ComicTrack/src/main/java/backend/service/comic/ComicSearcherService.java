@@ -34,7 +34,7 @@ public class ComicSearcherService {
                     case "author":
                         return comicVineApiClient.searchPublisherByName(encodedQuery);
                     case "recommendations":
-                        return comicVineApiClient.getLatestVolumes();
+                        return comicVineApiClient.getLatestVolumes(); // Appel direct aux recommandations
                     default:
                         throw new IllegalArgumentException("Type de recherche invalide : " + searchType);
                 }
@@ -46,6 +46,7 @@ public class ComicSearcherService {
                 for (var element : results) {
                     JsonObject item = element.getAsJsonObject();
                     item.addProperty("isPublisher", searchType.equals("author"));
+                    item.addProperty("isRecommendation", searchType.equals("recommendations")); // Ajout de cet indicateur
                     allResults.add(item);
                 }
             }
@@ -55,4 +56,5 @@ public class ComicSearcherService {
 
         return allResults;
     }
+
 }

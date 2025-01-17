@@ -1,12 +1,15 @@
+// frontend/ui/Application.java
 package frontend.ui;
 
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.beans.factory.annotation.Autowired;
+import backend.domain.ComicStatus;
+import backend.dto.AddComicRequest;
+import backend.dto.Image;
+import backend.dto.Origin;
+import backend.dto.Publisher;
 import backend.service.comic.ComicSearcherService;
+import backend.service.user.UserService;
+import com.google.gson.*;
+import frontend.net.RestHttpClient;
 import frontend.ui.component.ComicCard;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
@@ -14,12 +17,21 @@ import frontend.ui.component.Sidebar;
 import javax.swing.*;
 import javax.swing.border.LineBorder;
 import java.awt.*;
+import java.net.URI;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 /**
  * Classe principale de l'application Swing avec intégration Spring Boot.
@@ -29,16 +41,18 @@ import com.google.gson.JsonObject;
 @EnableJpaRepositories(basePackages = {"backend.dao"})
 public class Application extends JFrame implements CommandLineRunner {
 
-    private String nom = "ComicTrack";
-    private Color primary = new Color(109, 49, 162);  // Fond mauve
-    private Font customFont = new Font("Sans Serif", Font.PLAIN, 25);
+    private static final long serialVersionUID = 1L;
+
+    private final String nom = "ComicTrack";
+    private final Color primary = new Color(109, 49, 162);  // Fond mauve
+    private final Font customFont = new Font("Sans Serif", Font.PLAIN, 25);
 
     // Contenu principal (zone centrale)
     private final JPanel content = new JPanel(new BorderLayout());
 
     // Composants
-    private final Header header = new Header(nom, primary, customFont, this);
-    private final Sidebar sidebar = new Sidebar(primary, customFont);
+    private final Header header;
+    private final Sidebar sidebar;
     private JScrollPane scrollPane;
     private JPanel comicsPanel;
     private JPanel loadingPanel;  // Panneau de chargement
@@ -54,16 +68,26 @@ public class Application extends JFrame implements CommandLineRunner {
 
     // Connexion
     private boolean connected = false;
+    private String identifiant;
 
     // Service pour les recherches (injecté par Spring)
     private final ComicSearcherService comicSearcherService;
+    private final UserService userService;
 
     /**
      * Constructeur unique : lancé par Spring Boot.
+     *
+     * @param comicSearcherService Service pour rechercher des comics.
+     * @param userService          Service pour gérer les utilisateurs.
      */
     @Autowired
-    public Application(ComicSearcherService comicSearcherService) {
+    public Application(ComicSearcherService comicSearcherService, UserService userService) {
         this.comicSearcherService = comicSearcherService;
+        this.userService = userService;
+
+        // Initialisation des composants
+        header = new Header(nom, primary, customFont);
+        sidebar = new Sidebar(primary, customFont, this);
 
         // Configuration de la JFrame (sans la rendre visible ici)
         setName(this.nom);
@@ -101,6 +125,9 @@ public class Application extends JFrame implements CommandLineRunner {
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
 
+        // On passe l'instance d'Application au Header
+        header.setParentApp(this);
+
         // Configuration finale de la fenêtre (sans la rendre visible ici)
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -122,6 +149,8 @@ public class Application extends JFrame implements CommandLineRunner {
     /**
      * Méthode pour afficher une liste de ComicCard ou
      * l'écran d'accueil si la liste est vide (null).
+     *
+     * @param comics La liste de ComicCard à afficher ou null pour l'écran d'accueil.
      */
     public void afficherComics(List<ComicCard> comics) {
         showLoading();  // Montre le panneau de chargement (UI)
@@ -156,7 +185,7 @@ public class Application extends JFrame implements CommandLineRunner {
     /**
      * Affiche le panneau de chargement (overlay) sur la zone de contenu.
      */
-    public void showLoading() {
+    private void showLoading() {
         if (loadingPanel == null) {
             loadingPanel = new JPanel();
             loadingPanel.setBackground(new Color(0, 0, 0, 150));
@@ -195,10 +224,9 @@ public class Application extends JFrame implements CommandLineRunner {
         } else {
             comicsPanel.removeAll();
 
-            int columns = 4;  // Nombre de colonnes
-            int rows = (int) Math.ceil((double) itemsPerPage / columns);  // Nombre de lignes fixes
+            int rows = (int) Math.ceil((double) itemsPerPage / COLUMNS);  // Nombre de lignes fixes
 
-            comicsPanel.setLayout(new GridLayout(rows, columns, 10, 10));  // Grid uniforme
+            comicsPanel.setLayout(new GridLayout(rows, COLUMNS, 10, 10));  // Grid uniforme
 
             int start = currentPage * itemsPerPage;
             int end = Math.min(start + itemsPerPage, allComics.size());
@@ -219,11 +247,7 @@ public class Application extends JFrame implements CommandLineRunner {
                 comicsPanel.add(emptyPanel);
             }
 
-            JScrollPane scrollPane = new JScrollPane(comicsPanel);
-            scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-            scrollPane.getVerticalScrollBar().setUnitIncrement(30);
-            scrollPane.setBorder(null);
-
+            // Réutiliser le scrollPane déjà initialisé
             content.add(scrollPane, BorderLayout.CENTER);
             content.add(creerPaginationPanel(), BorderLayout.SOUTH);
         }
@@ -232,9 +256,10 @@ public class Application extends JFrame implements CommandLineRunner {
         content.repaint();
     }
 
-
     /**
      * Crée le panneau de pagination (Précédent / Suivant).
+     *
+     * @return Le JPanel de pagination.
      */
     private JPanel creerPaginationPanel() {
         JPanel paginationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -267,6 +292,8 @@ public class Application extends JFrame implements CommandLineRunner {
 
     /**
      * Crée l'écran d'accueil (logo + bouton "Recommandations").
+     *
+     * @return Le JPanel de l'écran d'accueil.
      */
     private JPanel creerEcranAccueil() {
         JPanel accueilPanel = new JPanel(new BorderLayout());
@@ -293,6 +320,8 @@ public class Application extends JFrame implements CommandLineRunner {
 
         // Bouton Recommandations
         JButton btnRecommandations = new JButton("Recommandations") {
+            private static final long serialVersionUID = 1L;
+
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2d = (Graphics2D) g.create();
@@ -334,6 +363,102 @@ public class Application extends JFrame implements CommandLineRunner {
      * Lance la recherche "recommendations" via le comicSearcher.
      */
     private void fetchRecommandations() {
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                try {
+                    // Appeler le service avec "recommendations"
+                    String response = RestHttpClient.sendGet("http://localhost:8080/comics/search?query=&type=recommendations");
+
+                    // Convertir la réponse en JSON
+                    JsonArray jsonArray = JsonParser.parseString(response).getAsJsonArray();
+                    List<ComicCard> comics = new ArrayList<>();
+
+                    for (JsonElement element : jsonArray) {
+                        JsonObject jsonObject = element.getAsJsonObject();
+
+                        // Récupérer les données nécessaires
+                        String title = jsonObject.has("name") ? jsonObject.get("name").getAsString() : "Titre inconnu";
+                        String coverUrl = jsonObject.has("image")
+                                ? jsonObject.getAsJsonObject("image").get("original_url").getAsString()
+                                : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
+
+                        // Construire la ComicCard
+                        Map<String, Object> comicData = new Gson().fromJson(jsonObject, Map.class);
+                        comics.add(new ComicCard(title, coverUrl, false, comicData, Application.this));
+                    }
+
+                    // Afficher les résultats
+                    SwingUtilities.invokeLater(() -> afficherComics(comics));
+
+                } catch (Exception e) {
+                    JOptionPane.showMessageDialog(null, "Erreur lors de la récupération des recommandations : " + e.getMessage());
+                }
+                return null;
+            }
+        }.execute();
+    }
+
+
+    /**
+     * Définit l'utilisateur comme connecté => sidebar visible si true, masquée si false.
+     *
+     * @param isConnected L'état de connexion de l'utilisateur.
+     */
+    public void setConnected(boolean isConnected) {
+        this.connected = isConnected;
+        sidebar.setVisible(isConnected);
+
+        // Mise à jour immédiate de toutes les "ComicCard"
+        for (ComicCard card : allComics) {
+            card.updateButtonsVisibility();  // Affiche ou masque les boutons selon la connexion
+        }
+
+        refreshContent();  // Rafraîchit l'affichage
+    }
+
+    /**
+     * Indique si l'utilisateur est connecté.
+     *
+     * @return true si connecté, false sinon.
+     */
+    public boolean isConnected() {
+        return connected;
+    }
+
+    /**
+     * Obtient l'identifiant de l'utilisateur connecté.
+     *
+     * @return L'identifiant de l'utilisateur.
+     */
+    public String getIdentifiant() {
+        return identifiant;
+    }
+
+    /**
+     * Définit l'identifiant de l'utilisateur connecté.
+     *
+     * @param identifiant L'identifiant de l'utilisateur.
+     */
+    public void setIdentifiant(String identifiant) {
+        this.identifiant = identifiant;
+    }
+
+    /**
+     * Point d'entrée principal de l'application.
+     *
+     * @param args Les arguments de la ligne de commande.
+     */
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+
+    /**
+     * Affiche les listes en fonction de la catégorie sélectionnée depuis la sidebar.
+     *
+     * @param category La catégorie choisie : "Favoris", "À acheter", "À lire", "En cours", "Lu".
+     */
+    public void afficherListe(String category) {
         showLoading();
 
         new SwingWorker<List<ComicCard>, Void>() {
@@ -341,24 +466,80 @@ public class Application extends JFrame implements CommandLineRunner {
             protected List<ComicCard> doInBackground() {
                 List<ComicCard> comics = new ArrayList<>();
                 try {
-                    JsonArray results = comicSearcherService.fetchDetails("", "recommendations");
+                    // Appel pour récupérer la liste de la catégorie
+                    JsonArray results = comicSearcherService.fetchDetails("", category.toLowerCase());
 
                     for (JsonElement element : results) {
                         JsonObject jsonObject = element.getAsJsonObject();
-                        String title = jsonObject.has("name")
-                                ? jsonObject.get("name").getAsString()
+
+                        // Log de l'objet JSON complet
+                        System.out.println("Objet JSON reçu : " + jsonObject.toString());
+
+                        // Accéder à l'objet 'comic'
+                        if (!jsonObject.has("comic") || jsonObject.get("comic").isJsonNull()) {
+                            System.out.println("L'objet JSON ne contient pas de champ 'comic' ou il est null.");
+                            continue; // Passer au prochain élément si 'comic' n'est pas présent
+                        }
+
+                        JsonObject comicObject = jsonObject.getAsJsonObject("comic");
+
+                        // Récupérer le titre depuis 'comic'
+                        String title = comicObject.has("title") && !comicObject.get("title").isJsonNull()
+                                ? comicObject.get("title").getAsString()
                                 : "Titre inconnu";
 
-                        String coverUrl = jsonObject.has("image")
-                                ? jsonObject.getAsJsonObject("image").get("original_url").getAsString()
-                                : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
+                        // Récupérer l'URL de couverture depuis 'comic.coverImage'
+                        String coverUrl = "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
+                        if (comicObject.has("coverImage") && !comicObject.get("coverImage").isJsonNull()) {
+                            coverUrl = comicObject.get("coverImage").getAsString();
+                        } else if (comicObject.has("image") && !comicObject.get("image").isJsonNull()) {
+                            JsonObject imageObject = comicObject.getAsJsonObject("image");
+                            if (imageObject.has("original_url") && !imageObject.get("original_url").isJsonNull()) {
+                                coverUrl = imageObject.get("original_url").getAsString();
+                            }
+                        }
 
-                        Map<String, Object> comicData = Map.of("name", title, "image", jsonObject.get("image"));
+                        // Assure-toi que l'ID est traité comme un Long
+                        Long externalIdLong = null;
+                        if (comicObject.has("externalId") && !comicObject.get("externalId").isJsonNull()) {
+                            try {
+                                externalIdLong = comicObject.get("externalId").getAsLong();
+                            } catch (NumberFormatException | UnsupportedOperationException e) {
+                                externalIdLong = null;
+                            }
+                        }
+
+                        // Récupérer l'ID du niveau racine
+                        Long idLong = null;
+                        if (jsonObject.has("id") && !jsonObject.get("id").isJsonNull()) {
+                            try {
+                                idLong = jsonObject.get("id").getAsLong();
+                            } catch (NumberFormatException | UnsupportedOperationException e) {
+                                idLong = null;
+                            }
+                        }
+
+                        // Créer une Map pour image avec 'original_url'
+                        Map<String, Object> imageMap = new HashMap<>();
+                        if (coverUrl != null) {
+                            imageMap.put("original_url", coverUrl);
+                        }
+
+                        // Créer une Map pour comicData
+                        Map<String, Object> comicData = new HashMap<>();
+                        comicData.put("id", idLong); // Mapper 'id' du niveau racine
+                        comicData.put("externalId", externalIdLong);
+                        comicData.put("title", title);
+                        comicData.put("name", title); // Assurer que 'name' existe
+
+                        System.out.println("Création de comicData : " + comicData);
+
                         comics.add(new ComicCard(title, coverUrl, false, comicData, Application.this));
                     }
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
-                            "Erreur lors de la récupération des recommandations : " + e.getMessage());
+                            "Erreur lors de la récupération des données pour la catégorie " + category + " : " + e.getMessage());
+                    e.printStackTrace(); // Ajout du stack trace pour plus de détails
                 }
                 return comics;
             }
@@ -370,7 +551,8 @@ public class Application extends JFrame implements CommandLineRunner {
                     afficherComics(comics);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
-                            "Erreur lors de l'affichage des résultats.");
+                            "Erreur lors de l'affichage des résultats pour la catégorie " + category + ".");
+                    e.printStackTrace(); // Ajout du stack trace pour plus de détails
                 } finally {
                     hideLoading();
                 }
@@ -378,31 +560,4 @@ public class Application extends JFrame implements CommandLineRunner {
         }.execute();
     }
 
-    /**
-     * Définit l'utilisateur comme connecté => sidebar visible si true, masquée si false.
-     */
-    public void setConnected(boolean isConnected) {
-        this.connected = isConnected;
-        sidebar.setVisible(isConnected);
-        header.updateConnexion();
-
-        // Mise à jour immédiate de toutes les "ComicCard"
-        for (ComicCard card : allComics) {
-            card.updateButtonsVisibility();  // Affiche ou masque les boutons selon la connexion
-        }
-
-        refreshContent();  // Rafraîchit l'affichage
-    }
-
-
-    public boolean isConnected() {
-        return connected;
-    }
-
-    /**
-     * Point d'entrée principal de l'application.
-     */
-    public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
-    }
 }
