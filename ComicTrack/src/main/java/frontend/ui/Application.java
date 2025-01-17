@@ -48,6 +48,7 @@ import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
 import frontend.ui.views.AcheterView;
 import frontend.ui.views.FavorisView;
+import frontend.ui.views.LuView;
 
 /**
  * Classe principale de l'application Swing avec intégration Spring Boot.
@@ -445,6 +446,15 @@ public class Application extends JFrame implements CommandLineRunner {
     public void showFavorisView() {
         content.removeAll(); // Nettoyer la zone de contenu
         content.add(new FavorisView(), BorderLayout.CENTER); // Ajouter la vue FavorisView
+        content.revalidate(); // Rafraîchir l'affichage
+        content.repaint();
+    }
+      /**
+     * Méthode pour afficher la vue "Lu".
+     */
+    public void showLuView() {
+        content.removeAll(); // Nettoyer la zone de contenu
+        content.add(new LuView(), BorderLayout.CENTER); // Ajouter la vue LuView
         content.revalidate(); // Rafraîchir l'affichage
         content.repaint();
     }
