@@ -28,6 +28,9 @@ public class Header extends JPanel {
 	private JTextField recherche;
 	private JComboBox<String> filtres;
 	private Application parentApplication; // <-- On stocke l'instance de l'application
+	private JButton sInscrire = new JButton("S'inscrire");
+	private JButton seConnecter = new JButton("Se connecter");
+	private JButton seDeconnecter = new JButton("Se déconnecter");
 
 	// Couleurs existantes
 	private final Color GREY_BUTTON_COLOR = new Color(80, 80, 80);
@@ -42,7 +45,8 @@ public class Header extends JPanel {
 	 * @param background Couleur de fond (si besoin)
 	 * @param customFont Police personnalisée
 	 */
-	public Header(String titre, Color background, Font customFont) {
+	public Header(String titre, Color background, Font customFont, Application parentApplication) {
+		this.parentApplication = parentApplication;
 		/*
 		 * Police intermédiaire (18 px), équilibrée pour être lisible
 		 * et éviter les coupures.
@@ -57,8 +61,6 @@ public class Header extends JPanel {
 		recherche = new JTextField();
 		filtres = new JComboBox<>(filtresListe);
 		JButton boutonRecherche = new JButton("Rechercher");
-		JButton sInscrire = new JButton("S'inscrire");
-		JButton seConnecter = new JButton("Se connecter");
 
 		// Appliquer la police
 		accueil.setFont(mediumFont);
@@ -67,12 +69,14 @@ public class Header extends JPanel {
 		boutonRecherche.setFont(mediumFont);
 		sInscrire.setFont(mediumFont);
 		seConnecter.setFont(mediumFont);
+		seDeconnecter.setFont(mediumFont);
 
 		// Styles des boutons
 		styleGreyButton(accueil);
 		styleGreyButton(boutonRecherche);
 		styleGreyButton(sInscrire);
 		stylePurpleButton(seConnecter);
+		stylePurpleButton(seDeconnecter);
 
 		// ActionListener pour ramener à la page d'accueil
 		accueil.addActionListener(e -> {
@@ -143,6 +147,8 @@ public class Header extends JPanel {
 		sInscrire.setMaximumSize(btnDim);
 		seConnecter.setPreferredSize(btnDim);
 		seConnecter.setMaximumSize(btnDim);
+		seDeconnecter.setPreferredSize(btnDim);
+		seDeconnecter.setMaximumSize(btnDim);
 
 		// PanelDroite pour aligner tout à droite
 		JPanel panelDroite = new JPanel();
@@ -165,6 +171,9 @@ public class Header extends JPanel {
 		panelDroite.add(sInscrire);
 		panelDroite.add(Box.createHorizontalStrut(8));
 		panelDroite.add(seConnecter);
+		panelDroite.add(seDeconnecter);
+		
+		updateConnexion();
 
 		// Placer ComicTrack à gauche
 		add(accueil);
@@ -172,12 +181,16 @@ public class Header extends JPanel {
 		add(Box.createHorizontalGlue());
 		add(panelDroite);
 	}
-
+	
 	/**
-	 * Permet à l'Application de passer son instance à ce Header.
+	 * Met à jour l'entête en fonction de la connexion
 	 */
-	public void setParentApp(Application application) {
-		this.parentApplication = application;
+	public void updateConnexion() {
+		boolean connected = parentApplication.isConnected();
+		
+		sInscrire.setVisible(!connected);
+		seConnecter.setVisible(!connected);
+		seDeconnecter.setVisible(connected);
 	}
 
 	/**
@@ -194,6 +207,8 @@ public class Header extends JPanel {
 					JOptionPane.showMessageDialog(null, "Le champ de recherche est vide !");
 					return null;
 				}
+				
+				parentApplication.showLoading();
 
 				// Encodage de la requête
 				query = URLEncoder.encode(query, StandardCharsets.UTF_8);
