@@ -1,79 +1,79 @@
 package frontend.ui;
 
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
-import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import frontend.ui.component.ComicMinia;
+import org.springframework.beans.factory.annotation.Autowired;
+import backend.service.comic.ComicSearcherService;
+import frontend.ui.component.ComicCard;
 import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
-import backend.dao.ComicSearcher;
 
 import javax.swing.*;
-import javax.swing.border.MatteBorder;
 import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.util.Map;
 
 /**
- * Classe principale de l'application Swing.
+ * Classe principale de l'application Swing avec intégration Spring Boot.
  */
-@SpringBootApplication(scanBasePackages = {"backend"})
+@SpringBootApplication(scanBasePackages = {"backend", "frontend.ui"})
 @EntityScan(basePackages = {"backend.domain"})
 @EnableJpaRepositories(basePackages = {"backend.dao"})
-public class Application extends JFrame {
+public class Application extends JFrame implements CommandLineRunner {
 
     private String nom = "ComicTrack";
     private Color primary = new Color(109, 49, 162);  // Fond mauve
     private Font customFont = new Font("Sans Serif", Font.PLAIN, 25);
 
-    // Contenu principal
-    private JPanel content = new JPanel(new BorderLayout());
+    // Contenu principal (zone centrale)
+    private final JPanel content = new JPanel(new BorderLayout());
 
     // Composants
-    private Header header = new Header(nom, primary, customFont);
-    private Sidebar sidebar = new Sidebar(primary, customFont);
+    private final Header header = new Header(nom, primary, customFont, this);
+    private final Sidebar sidebar = new Sidebar(primary, customFont);
     private JScrollPane scrollPane;
     private JPanel comicsPanel;
     private JPanel loadingPanel;  // Panneau de chargement
 
-    // Paramètres
-    private final int COLUMNS = 4;           // Nombre de colonnes pour l'affichage
+    // Paramètres d'affichage
+    private final int COLUMNS = 4;           // Nombre de colonnes pour la grille de comics
     private final int SCROLLBAR_WIDTH = 12;  // Largeur de la scrollbar
 
     // Pagination
     private int currentPage = 0;
     private final int itemsPerPage = 12;
-    private List<ComicMinia> allComics = new ArrayList<>();
+    private List<ComicCard> allComics = new ArrayList<>();
 
-    // Connexion (optionnel)
+    // Connexion
     private boolean connected = false;
 
-    // Service pour les recherches
-    private final ComicSearcher comicSearcher;
+    // Service pour les recherches (injecté par Spring)
+    private final ComicSearcherService comicSearcherService;
 
     /**
-     * Constructeur principal, lancé par Spring Boot.
+     * Constructeur unique : lancé par Spring Boot.
      */
-    public Application(ConfigurableApplicationContext context) {
-        // Récupération du Bean pour les recherches
-        comicSearcher = context.getBean(ComicSearcher.class);
+    @Autowired
+    public Application(ComicSearcherService comicSearcherService) {
+        this.comicSearcherService = comicSearcherService;
 
-        // Configuration de la JFrame
+        // Configuration de la JFrame (sans la rendre visible ici)
         setName(this.nom);
         setLayout(new BorderLayout());
 
-        // Panneau pour l'affichage sous forme de grille
+        // Panel pour l'affichage en grille
         comicsPanel = new JPanel(new GridLayout(0, COLUMNS, 10, 10));
         comicsPanel.setBackground(primary);
 
-        // ScrollPane avec scroll vertical
+        // ScrollPane (vertical)
         scrollPane = new JScrollPane(
                 comicsPanel,
                 JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
@@ -82,7 +82,7 @@ public class Application extends JFrame {
         scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(30);
 
-        // Réglage de la largeur de la barre de défilement
+        // Largeur de la barre de défilement
         UIManager.put("ScrollBar.width", SCROLLBAR_WIDTH);
         scrollPane.getVerticalScrollBar().setPreferredSize(
                 new Dimension(SCROLLBAR_WIDTH, Integer.MAX_VALUE)
@@ -90,41 +90,47 @@ public class Application extends JFrame {
 
         // Configuration du panel central
         content.setBackground(primary);
-        content.setBorder(new MatteBorder(0, 10, 10, 10, Color.BLACK));
+        content.setBorder(BorderFactory.createMatteBorder(0, 10, 10, 10, Color.BLACK));
 
         // Configuration de la sidebar
-        sidebar.setBorder(new MatteBorder(0, 10, 10, 0, Color.BLACK));
-        sidebar.setVisible(connected); // Affichage conditionnel si l'utilisateur est "connecté"
+        sidebar.setBorder(BorderFactory.createMatteBorder(0, 10, 10, 0, Color.BLACK));
+        sidebar.setVisible(connected); // Affiche ou non la sidebar en fonction de 'connected'
 
-        // Agencement global
+        // Placement global
         add(header, BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
 
-        // Le header a besoin de connaître l'Application pour appeler afficherComics()
-        header.setParentApp(this);
-
-        // Configuration finale de la fenêtre
+        // Configuration finale de la fenêtre (sans la rendre visible ici)
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
-        setVisible(true);
-
-        // Affiche l'écran d'accueil par défaut
-        afficherComics(null);
     }
 
     /**
-     * Méthode pour afficher une liste de ComicMinia ou l'écran d'accueil si la liste est vide (null).
+     * Méthode run() de CommandLineRunner, lancée après le démarrage de Spring Boot.
      */
-    public void afficherComics(List<ComicMinia> comics) {
-        showLoading();  // Montre le panneau de chargement
+    @Override
+    public void run(String... args) {
+        SwingUtilities.invokeLater(() -> {
+            setVisible(true);
+            // Écran d'accueil (ou liste de comics par défaut)
+            afficherComics(null);
+        });
+    }
 
-        new SwingWorker<List<ComicMinia>, Void>() {
+    /**
+     * Méthode pour afficher une liste de ComicCard ou
+     * l'écran d'accueil si la liste est vide (null).
+     */
+    public void afficherComics(List<ComicCard> comics) {
+        showLoading();  // Montre le panneau de chargement (UI)
+
+        new SwingWorker<List<ComicCard>, Void>() {
             @Override
-            protected List<ComicMinia> doInBackground() {
+            protected List<ComicCard> doInBackground() {
                 if (comics == null) {
-                    // Utiliser la liste complète si "comics" est null
+                    // Si "comics" est null, on utilise allComics (potentiellement vide)
                     return allComics;
                 } else {
                     return comics;
@@ -134,23 +140,23 @@ public class Application extends JFrame {
             @Override
             protected void done() {
                 try {
-                    allComics = get();    // Récupère la liste de comics
-                    currentPage = 0;      // Réinitialise la pagination
-                    refreshContent();     // Met à jour l'affichage
+                    allComics = get();
+                    currentPage = 0;
+                    refreshContent();
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
                             "Erreur lors de l'affichage des résultats : " + e.getMessage());
                 } finally {
-                    hideLoading(); // Masque le panneau de chargement, succès ou erreur
+                    hideLoading();
                 }
             }
         }.execute();
     }
 
     /**
-     * Affiche le panneau de chargement sur le content panel.
+     * Affiche le panneau de chargement (overlay) sur la zone de contenu.
      */
-    private void showLoading() {
+    public void showLoading() {
         if (loadingPanel == null) {
             loadingPanel = new JPanel();
             loadingPanel.setBackground(new Color(0, 0, 0, 150));
@@ -160,14 +166,14 @@ public class Application extends JFrame {
             loadingLabel.setForeground(Color.WHITE);
             loadingPanel.add(loadingLabel);
         }
-        content.removeAll();                 // Retire tout ce qui est dans content
+        content.removeAll();
         content.add(loadingPanel, BorderLayout.CENTER);
         content.revalidate();
         content.repaint();
     }
 
     /**
-     * Masque le panneau de chargement et rend la main à l'UI.
+     * Masque le panneau de chargement.
      */
     private void hideLoading() {
         if (loadingPanel != null) {
@@ -178,34 +184,45 @@ public class Application extends JFrame {
     }
 
     /**
-     * Réactualise l'interface en affichant soit l'écran d'accueil, soit la grille de comics.
+     * Réactualise l'interface en affichant
+     * soit l'écran d'accueil, soit la grille de comics.
      */
     private void refreshContent() {
-        content.removeAll();  // Vide le content pour réafficher correctement
+        content.removeAll();
 
-        // Si la liste est vide, on affiche l'écran d'accueil
         if (allComics.isEmpty()) {
             content.add(creerEcranAccueil(), BorderLayout.CENTER);
         } else {
-            // Sinon, on affiche la liste de comics sous forme de grille
+            comicsPanel.removeAll();
+
+            int columns = 4;  // Nombre de colonnes
+            int rows = (int) Math.ceil((double) itemsPerPage / columns);  // Nombre de lignes fixes
+
+            comicsPanel.setLayout(new GridLayout(rows, columns, 10, 10));  // Grid uniforme
+
             int start = currentPage * itemsPerPage;
             int end = Math.min(start + itemsPerPage, allComics.size());
 
-            comicsPanel.removeAll();
+            // Ajout des cartes
             for (int i = start; i < end; i++) {
                 comicsPanel.add(allComics.get(i));
             }
 
-            // Pour compléter la grille et éviter le décalage sur la dernière ligne
-            int placeholders = (COLUMNS - ((end - start) % COLUMNS)) % COLUMNS;
+            // Ajout de panneaux vides pour compléter la grille si nécessaire
+            int totalDisplayed = end - start;
+            int placeholders = itemsPerPage - totalDisplayed;
+
             for (int i = 0; i < placeholders; i++) {
                 JPanel emptyPanel = new JPanel();
-                emptyPanel.setPreferredSize(new Dimension(200, 350));
+                emptyPanel.setPreferredSize(new Dimension(200, 350));  // Même taille que les ComicCard
                 emptyPanel.setOpaque(false);
                 comicsPanel.add(emptyPanel);
             }
-            comicsPanel.revalidate();
-            comicsPanel.repaint();
+
+            JScrollPane scrollPane = new JScrollPane(comicsPanel);
+            scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+            scrollPane.getVerticalScrollBar().setUnitIncrement(30);
+            scrollPane.setBorder(null);
 
             content.add(scrollPane, BorderLayout.CENTER);
             content.add(creerPaginationPanel(), BorderLayout.SOUTH);
@@ -215,21 +232,21 @@ public class Application extends JFrame {
         content.repaint();
     }
 
+
     /**
-     * Crée le panneau de pagination (Précédent - Page X/Y - Suivant).
+     * Crée le panneau de pagination (Précédent / Suivant).
      */
     private JPanel creerPaginationPanel() {
         JPanel paginationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         paginationPanel.setBackground(primary);
 
-        int totalPage = 1 + allComics.size() / itemsPerPage;
-        JLabel pageNumber = new JLabel((currentPage + 1) + " / " + totalPage, JLabel.CENTER);
+        int totalPages = 1 + (allComics.size() - 1) / itemsPerPage;
+        JLabel pageNumber = new JLabel((currentPage + 1) + " / " + totalPages, JLabel.CENTER);
         pageNumber.setForeground(Color.white);
 
         JButton prevButton = new JButton("Précédent");
         JButton nextButton = new JButton("Suivant");
 
-        // Désactive ou active les boutons selon la page actuelle
         prevButton.setEnabled(currentPage > 0);
         nextButton.setEnabled((currentPage + 1) * itemsPerPage < allComics.size());
 
@@ -237,7 +254,6 @@ public class Application extends JFrame {
             currentPage--;
             refreshContent();
         });
-
         nextButton.addActionListener(e -> {
             currentPage++;
             refreshContent();
@@ -246,12 +262,11 @@ public class Application extends JFrame {
         paginationPanel.add(prevButton);
         paginationPanel.add(pageNumber);
         paginationPanel.add(nextButton);
-
         return paginationPanel;
     }
 
     /**
-     * Crée l'écran d'accueil (image + message + bouton).
+     * Crée l'écran d'accueil (logo + bouton "Recommandations").
      */
     private JPanel creerEcranAccueil() {
         JPanel accueilPanel = new JPanel(new BorderLayout());
@@ -276,21 +291,15 @@ public class Application extends JFrame {
         JLabel logoLabel = new JLabel(logoIcon);
         logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // --- Bouton Recommandations amélioré ---
+        // Bouton Recommandations
         JButton btnRecommandations = new JButton("Recommandations") {
-            // Pour un léger arrondi, on surcharge paintComponent
             @Override
             protected void paintComponent(Graphics g) {
-                // Active l'antialiasing
                 Graphics2D g2d = (Graphics2D) g.create();
                 g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                         RenderingHints.VALUE_ANTIALIAS_ON);
-
-                // Couleur de fond
                 g2d.setColor(getBackground());
-                // Arrondi à 15 px
                 g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
-
                 super.paintComponent(g2d);
                 g2d.dispose();
             }
@@ -299,39 +308,14 @@ public class Application extends JFrame {
         btnRecommandations.setPreferredSize(new Dimension(220, 40));
         btnRecommandations.setFocusPainted(false);
         btnRecommandations.setForeground(Color.WHITE);
-
-        // Couleur de base (violette plus vive)
         btnRecommandations.setBackground(new Color(130, 30, 200));
-
-        // Bordure transparente + marges internes
         btnRecommandations.setBorder(new LineBorder(new Color(180, 180, 180, 0), 1, true));
         btnRecommandations.setMargin(new Insets(5, 15, 5, 15));
         btnRecommandations.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Effet survol/clic
-        btnRecommandations.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseEntered(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(150, 50, 220));
-            }
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(130, 30, 200));
-            }
-            @Override
-            public void mousePressed(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(100, 0, 170));
-            }
-            @Override
-            public void mouseReleased(java.awt.event.MouseEvent e) {
-                btnRecommandations.setBackground(new Color(150, 50, 220));
-            }
-        });
-
-        // Action du bouton => lancer la recherche "recommendations"
         btnRecommandations.addActionListener(e -> fetchRecommandations());
 
-        // Organisation des composants
+        // Organisation
         centerPanel.add(Box.createVerticalGlue());
         if (logoIcon != null) {
             centerPanel.add(logoLabel);
@@ -343,22 +327,21 @@ public class Application extends JFrame {
         centerPanel.add(Box.createVerticalGlue());
 
         accueilPanel.add(centerPanel, BorderLayout.CENTER);
-
         return accueilPanel;
     }
 
     /**
-     * Lance la recherche pour récupérer les recommandations (dernieres parutions).
+     * Lance la recherche "recommendations" via le comicSearcher.
      */
     private void fetchRecommandations() {
         showLoading();
 
-        new SwingWorker<List<ComicMinia>, Void>() {
+        new SwingWorker<List<ComicCard>, Void>() {
             @Override
-            protected List<ComicMinia> doInBackground() {
-                List<ComicMinia> comics = new ArrayList<>();
+            protected List<ComicCard> doInBackground() {
+                List<ComicCard> comics = new ArrayList<>();
                 try {
-                    JsonArray results = comicSearcher.fetchDetails("", "recommendations");
+                    JsonArray results = comicSearcherService.fetchDetails("", "recommendations");
 
                     for (JsonElement element : results) {
                         JsonObject jsonObject = element.getAsJsonObject();
@@ -370,21 +353,20 @@ public class Application extends JFrame {
                                 ? jsonObject.getAsJsonObject("image").get("original_url").getAsString()
                                 : "https://via.placeholder.com/250x350.png?text=Image+non+disponible";
 
-                        Map<String, Object> comicData = Map.of("name", title, "coverUrl", coverUrl);
-                        comics.add(new ComicMinia(title, coverUrl, false, comicData));
+                        Map<String, Object> comicData = Map.of("name", title, "image", jsonObject.get("image"));
+                        comics.add(new ComicCard(title, coverUrl, false, comicData, Application.this));
                     }
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
                             "Erreur lors de la récupération des recommandations : " + e.getMessage());
                 }
-
                 return comics;
             }
 
             @Override
             protected void done() {
                 try {
-                    List<ComicMinia> comics = get();
+                    List<ComicCard> comics = get();
                     afficherComics(comics);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(null,
@@ -397,19 +379,28 @@ public class Application extends JFrame {
     }
 
     /**
-     * Bascule l'affichage de la Sidebar pour simuler une connexion/déconnexion.
+     * Définit l'utilisateur comme connecté => sidebar visible si true, masquée si false.
      */
-    public void commuteConnection() {
-        sidebar.setVisible(!connected);
-        connected = !connected;
+    public void setConnected(boolean isConnected) {
+        this.connected = isConnected;
+        sidebar.setVisible(isConnected);
+        header.updateConnexion();
+
+        // Mise à jour immédiate de toutes les "ComicCard"
+        for (ComicCard card : allComics) {
+            card.updateButtonsVisibility();  // Affiche ou masque les boutons selon la connexion
+        }
+
+        refreshContent();  // Rafraîchit l'affichage
     }
 
-    public Boolean getConnection() {
+
+    public boolean isConnected() {
         return connected;
     }
 
     /**
-     * Point d'entrée principal.
+     * Point d'entrée principal de l'application.
      */
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);

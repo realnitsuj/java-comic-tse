@@ -1,77 +1,70 @@
 package backend.controllers;
 
+import backend.service.comic.ComicSearcherService;
 import com.google.gson.Gson;
-import jakarta.transaction.Transactional;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import backend.domain.Comic;
-import backend.service.comic.ComicService;
-import backend.dao.ComicSearcher;
 
-import com.google.gson.JsonArray;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 @RequestMapping("/comics")
 public class ComicController {
 
     @Autowired
-    private ComicService comicService;
-
-    @Autowired
-    private ComicSearcher comicSearcher;
+    private ComicSearcherService comicSearcherService;
 
     @GetMapping("/search")
     public ResponseEntity<List<Map<String, Object>>> searchComics(@RequestParam String query, @RequestParam String type) {
         try {
-            JsonArray results = comicSearcher.fetchDetails(query, type);
+            JsonArray allResults = new JsonArray();
 
-            if (results.size() == 0) {
+            CompletableFuture<JsonArray> characterFuture = CompletableFuture.supplyAsync(() -> comicSearcherService.fetchDetails(query, "character"));
+            CompletableFuture<JsonArray> titleFuture = CompletableFuture.supplyAsync(() -> comicSearcherService.fetchDetails(query, "title"));
+            CompletableFuture<JsonArray> authorFuture = CompletableFuture.supplyAsync(() -> comicSearcherService.fetchDetails(query, "author"));
+
+            if (type.equalsIgnoreCase("all")) {
+                CompletableFuture.allOf(characterFuture, titleFuture, authorFuture).join();
+                allResults.addAll(characterFuture.join());
+                allResults.addAll(titleFuture.join());
+                allResults.addAll(authorFuture.join());
+            } else {
+                switch (type.toLowerCase()) {
+                    case "character":
+                        allResults.addAll(characterFuture.join());
+                        break;
+                    case "title":
+                        allResults.addAll(titleFuture.join());
+                        break;
+                    case "author":
+                        allResults.addAll(authorFuture.join());
+                        break;
+                    default:
+                        return ResponseEntity.badRequest().body(null);
+                }
+            }
+
+            if (allResults.size() == 0) {
                 return ResponseEntity.notFound().build();
             }
 
             List<Map<String, Object>> resultList = new ArrayList<>();
-            results.forEach(jsonElement -> {
+            for (JsonElement jsonElement : allResults) {
                 Map<String, Object> map = new Gson().fromJson(jsonElement.getAsJsonObject(), Map.class);
                 resultList.add(map);
-            });
+            }
 
             return ResponseEntity.ok(resultList);
 
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.internalServerError().build();
-        }
-    }
-
-    @GetMapping
-    public List<Comic> getComics() {
-        return comicService.findAllComics();
-    }
-
-    @GetMapping("/{id}")
-    @Transactional
-    public ResponseEntity<?> findComic(@PathVariable Long id) {
-        try {
-            Comic retrievedComic = comicService.findComicById(id);
-            if (retrievedComic == null) {
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.ok(retrievedComic);
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erreur interne.");
-        }
-    }
-
-    @PostMapping
-    public ResponseEntity<?> createComic(@RequestBody Comic comic) {
-        try {
-            Comic createdComic = comicService.createComic(comic);
-            return ResponseEntity.status(201).body(createdComic);
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erreur lors de la création du comic.");
         }
     }
 }

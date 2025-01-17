@@ -1,5 +1,6 @@
 package frontend.ui.component;
 
+import frontend.ui.Application;
 import frontend.ui.views.ComicDetailsView;
 
 import javax.swing.*;
@@ -11,15 +12,23 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ComicMinia extends JPanel {
+public class ComicCard extends JPanel {
         private String titre;
         private JLabel imgLabel;
         private static final Map<String, ImageIcon> imageCache = new HashMap<>();
-        private Map<String, Object> comicData;  // Stocke les informations du comic
+        private Map<String, Object> comicData;
+        private Application parentApplication;
+        private JPanel btnPanel;
+        private JButton btnFavoris;
+        private JButton btnListeAchat;
+        private JButton btnALire;
+        private JButton btnLectureEnCours;
+        private JButton btnTermine;
 
-        public ComicMinia(String titreComic, String coverURL, boolean isPublisher, Map<String, Object> comicData) {
+        public ComicCard(String titreComic, String coverURL, boolean isPublisher, Map<String, Object> comicData, Application parentApplication) {
                 this.titre = titreComic;
-                this.comicData = comicData;  // Stocker les données pour l'affichage des détails
+                this.comicData = comicData;
+                this.parentApplication = parentApplication;
                 setOpaque(false);
                 setLayout(new BorderLayout());
                 setBorder(BorderFactory.createLineBorder(Color.WHITE));
@@ -41,30 +50,45 @@ public class ComicMinia extends JPanel {
                 lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
                 textPanel.add(lblTitle);
-                textPanel.add(Box.createVerticalStrut(10));  // Espacement sous le titre
+                textPanel.add(Box.createVerticalStrut(10));
 
-                JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
+                btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
                 btnPanel.setOpaque(false);
-                JButton btnCheck = new JButton("✔");
-                JButton btnAdd = new JButton("+");
-                JButton btnBuy = new JButton("$");
-                btnPanel.add(btnCheck);
-                btnPanel.add(btnAdd);
-                btnPanel.add(btnBuy);
+
+                btnFavoris = new JButton("⭐");
+                btnListeAchat = new JButton("🛒");
+                btnALire = new JButton("📚");
+                btnLectureEnCours = new JButton("📖");
+                btnTermine = new JButton("🏁");
+
+                Dimension btnSize = new Dimension(40, 30);
+                btnFavoris.setPreferredSize(btnSize);
+                btnListeAchat.setPreferredSize(btnSize);
+                btnALire.setPreferredSize(btnSize);
+                btnLectureEnCours.setPreferredSize(btnSize);
+                btnTermine.setPreferredSize(btnSize);
+
+                if (parentApplication.isConnected()) {
+                        if (isPublisher) {
+                                btnPanel.add(btnFavoris);
+                        } else {
+                                btnPanel.add(btnFavoris);
+                                btnPanel.add(btnListeAchat);
+                                btnPanel.add(btnALire);
+                                btnPanel.add(btnLectureEnCours);
+                                btnPanel.add(btnTermine);
+                        }
+                }
 
                 textPanel.add(btnPanel);
-
                 add(imagePanel, BorderLayout.CENTER);
                 add(textPanel, BorderLayout.SOUTH);
-
-                // Charger l'image avec la taille adaptée
                 loadImageAsync(coverURL, isPublisher);
 
-                // Événement pour un clic simple sur l'image
                 imgLabel.addMouseListener(new MouseAdapter() {
                         @Override
                         public void mousePressed(MouseEvent e) {
-                                new ComicDetailsView(comicData);  // Ouvre la fenêtre des détails
+                                new ComicDetailsView(comicData);
                         }
                 });
         }
@@ -101,7 +125,20 @@ public class ComicMinia extends JPanel {
                 }
         }
 
-        public String getTitre() {
-                return this.titre;
+        public void updateButtonsVisibility() {
+                btnPanel.removeAll();
+                if (parentApplication.isConnected()) {
+                        if ((boolean) comicData.getOrDefault("isPublisher", false)) {
+                                btnPanel.add(btnFavoris);
+                        } else {
+                                btnPanel.add(btnFavoris);
+                                btnPanel.add(btnListeAchat);
+                                btnPanel.add(btnALire);
+                                btnPanel.add(btnLectureEnCours);
+                                btnPanel.add(btnTermine);
+                        }
+                }
+                revalidate();
+                repaint();
         }
 }

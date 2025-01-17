@@ -43,6 +43,7 @@
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
 
+
         <!-- Base de données SQLite -->
         <dependency>
             <groupId>org.xerial</groupId>
@@ -101,11 +102,14 @@
 
     <build>
         <plugins>
-            <!-- Plugin Spring Boot Maven pour exécuter l'application -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>frontend.ui.Application</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>
+
 </project>
