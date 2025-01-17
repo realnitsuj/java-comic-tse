@@ -48,6 +48,7 @@ import frontend.ui.component.Header;
 import frontend.ui.component.Sidebar;
 import frontend.ui.views.ALireView;
 import frontend.ui.views.AcheterView;
+import frontend.ui.views.EnCoursView;
 import frontend.ui.views.FavorisView;
 import frontend.ui.views.LuView;
 
@@ -466,6 +467,16 @@ public class Application extends JFrame implements CommandLineRunner {
     public void showALireView() {
         content.removeAll(); // Nettoyer la zone de contenu
         content.add(new ALireView(), BorderLayout.CENTER); // Ajouter la vue ALireView
+        content.revalidate(); // Rafraîchir l'affichage
+        content.repaint();
+    }
+
+       /**
+     * Méthode pour afficher la vue "En Cours.
+     */
+    public void showEnCoursView() {
+        content.removeAll(); // Nettoyer la zone de contenu
+        content.add(new EnCoursView(), BorderLayout.CENTER); // Ajouter la vue EnCoursView
         content.revalidate(); // Rafraîchir l'affichage
         content.repaint();
     }
