@@ -51,6 +51,7 @@ import frontend.ui.views.AcheterView;
 import frontend.ui.views.EnCoursView;
 import frontend.ui.views.FavorisView;
 import frontend.ui.views.LuView;
+import frontend.ui.views.PoursuivreView;
 
 /**
  * Classe principale de l'application Swing avec intégration Spring Boot.
@@ -472,11 +473,21 @@ public class Application extends JFrame implements CommandLineRunner {
     }
 
        /**
-     * Méthode pour afficher la vue "En Cours.
+     * Méthode pour afficher la vue "En Cours".
      */
     public void showEnCoursView() {
         content.removeAll(); // Nettoyer la zone de contenu
         content.add(new EnCoursView(), BorderLayout.CENTER); // Ajouter la vue EnCoursView
+        content.revalidate(); // Rafraîchir l'affichage
+        content.repaint();
+    }
+
+       /**
+     * Méthode pour afficher la vue "Poursuivre".
+     */
+    public void showPoursuivreView() {
+        content.removeAll(); // Nettoyer la zone de contenu
+        content.add(new PoursuivreView(), BorderLayout.CENTER); // Ajouter la vue PousuivreView
         content.revalidate(); // Rafraîchir l'affichage
         content.repaint();
     }

@@ -113,6 +113,14 @@ public class Sidebar extends JPanel {
 			});
 		}
 
+		// MODIFICATION : Action spécifique pour le bouton "Poursuivre"
+		if (category.equals("Poursuivre")) {
+			categoryButton.addActionListener(e -> {
+				Application app = (Application) SwingUtilities.getWindowAncestor(Sidebar.this);
+				app.showPoursuivreView(); // Appeler la méthode pour afficher PoursuivreView
+			});
+		}
+
 			add(categoryButton);
 			add(Box.createVerticalStrut(10));
 		}

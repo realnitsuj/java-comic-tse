@@ -18,7 +18,7 @@ public class PoursuivreView extends JPanel {
         setLayout(new BorderLayout());
         
         // Ajouter un titre
-        JLabel title = new JLabel("Voici la liste des comics que tu es en train de Lire ", SwingConstants.CENTER);
+        JLabel title = new JLabel("Voici la liste des titres qui suivent mes dernières lectures", SwingConstants.CENTER);
         title.setFont(new Font("Sans Serif", Font.BOLD, 30));
         title.setForeground(Color.WHITE);
         
