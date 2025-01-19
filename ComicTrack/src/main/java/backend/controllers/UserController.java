@@ -1,4 +1,3 @@
-// backend/controllers/UserController.java
 package backend.controllers;
 
 import backend.domain.ComicStatus;
@@ -11,6 +10,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/users")
@@ -41,19 +43,8 @@ public class UserController {
             @PathVariable String identifiant,
             @RequestBody @Validated AddComicRequest request) {
         try {
-            // Log des données reçues pour débogage
-            System.out.println("Requête reçue pour l'utilisateur : " + identifiant);
-            System.out.println("Données du comic : " + request.getTitle() + ", External ID: " + request.getExternalId());
-            if (request.getImage() != null) {
-                System.out.println("Image Medium URL: " + request.getImage().getMediumUrl());
-            }
-            if (request.getPublisher() != null) {
-                System.out.println("Publisher Name: " + request.getPublisher().getName());
-            }
-
-            // Créer une instance de Comic à partir du DTO
             Comic comic = new Comic();
-            comic.setExternalId(request.getExternalId()); // Utilisation de externalId
+            comic.setExternalId(request.getExternalId());
             comic.setTitle(request.getTitle());
             comic.setDescription(request.getDescription());
             if (request.getImage() != null) {
@@ -65,20 +56,23 @@ public class UserController {
             }
             comic.setReleaseDate(request.getReleaseDate());
 
-            // Ajouter le comic à la liste de l'utilisateur avec le statut
-            userService.addComicToList(identifiant, comic, request.getStatus());
+            boolean isAdded = userService.addComicToList(identifiant, comic, request.getStatus());
 
-            return ResponseEntity.ok("Comic ajouté avec succès !");
+            if (isAdded) {
+                return ResponseEntity.ok(Map.of("message", "Comic ajouté avec succès !"));
+            } else {
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(Map.of("message", "Utilisateur déjà présent dans la liste."));
+            }
         } catch (IllegalArgumentException e) {
-            // Erreurs liées aux arguments invalides
-            System.err.println("Erreur d'argument : " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Erreur : " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", "Erreur de validation : " + e.getMessage()));
         } catch (Exception e) {
-            // Autres erreurs
-            e.printStackTrace(); // Logs détaillés pour débogage
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de l'ajout : " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Erreur inattendue : Une erreur est survenue."));
         }
     }
+
 
     /**
      * Récupère tous les comics d'un utilisateur ayant un statut spécifique.
@@ -101,12 +95,26 @@ public class UserController {
             return ResponseEntity.ok(comics); // Retourner la liste des comics
         } catch (IllegalArgumentException e) {
             // Erreur si le statut n'est pas valide
-            System.err.println("Statut invalide : " + status);
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Statut invalide : " + status);
+            System.out.println("Statut invalide : " + status);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(createErrorResponse("Statut invalide : " + status));
         } catch (Exception e) {
-            // Autres erreurs
-            e.printStackTrace(); // Logs détaillés pour débogage
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Erreur lors de la récupération : " + e.getMessage());
+            // Gestion des erreurs inattendues
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("Erreur lors de la récupération des comics : " + e.getMessage()));
         }
+    }
+
+    /**
+     * Méthode utilitaire pour créer une réponse d'erreur au format JSON.
+     *
+     * @param message Le message d'erreur.
+     * @return Une Map contenant le message d'erreur.
+     */
+    private Map<String, String> createErrorResponse(String message) {
+        Map<String, String> response = new HashMap<>();
+        response.put("error", message);
+        return response;
     }
 }

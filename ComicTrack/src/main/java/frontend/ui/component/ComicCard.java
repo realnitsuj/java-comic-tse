@@ -169,10 +169,9 @@ public class ComicCard extends JPanel {
                                 throw new RuntimeException("ID du comic invalide");
                         }
 
-                        // **Correction : Mapper 'name' à 'title'**
+                        // Mapper les données du comic
                         String title = (String) comicData.getOrDefault("name", "Titre inconnu");
                         addComicRequest.setTitle(title);
-
                         addComicRequest.setDescription((String) comicData.getOrDefault("description", "Pas de description disponible"));
 
                         // Traiter l'image si elle est présente
@@ -180,28 +179,10 @@ public class ComicCard extends JPanel {
                                 @SuppressWarnings("unchecked")
                                 Map<String, Object> imageMap = (Map<String, Object>) comicData.get("image");
                                 Image comicImage = new Image();
-                                comicImage.setIconUrl((String) imageMap.getOrDefault("icon_url", null));
-                                comicImage.setMediumUrl((String) imageMap.getOrDefault("medium_url", null));
-                                comicImage.setScreenUrl((String) imageMap.getOrDefault("screen_url", null));
-                                comicImage.setScreenLargeUrl((String) imageMap.getOrDefault("screen_large_url", null));
-                                comicImage.setSmallUrl((String) imageMap.getOrDefault("small_url", null));
-                                comicImage.setSuperUrl((String) imageMap.getOrDefault("super_url", null));
-                                comicImage.setThumbUrl((String) imageMap.getOrDefault("thumb_url", null));
-                                comicImage.setTinyUrl((String) imageMap.getOrDefault("tiny_url", null));
                                 comicImage.setOriginalUrl((String) imageMap.getOrDefault("original_url", null));
-                                comicImage.setImageTags((String) imageMap.getOrDefault("image_tags", null));
+                                comicImage.setMediumUrl((String) imageMap.getOrDefault("medium_url", null));
+                                comicImage.setThumbUrl((String) imageMap.getOrDefault("thumb_url", null));
                                 addComicRequest.setImage(comicImage);
-                        }
-
-                        // Traiter l'origine si présente
-                        if (comicData.get("origin") != null) {
-                                @SuppressWarnings("unchecked")
-                                Map<String, Object> originMap = (Map<String, Object>) comicData.get("origin");
-                                Origin origin = new Origin();
-                                origin.setApiDetailUrl((String) originMap.getOrDefault("api_detail_url", null));
-                                origin.setExternalId(originMap.get("externalId") != null ? ((Number) originMap.get("externalId")).longValue() : null);
-                                origin.setName((String) originMap.getOrDefault("name", null));
-                                addComicRequest.setOrigin(origin);
                         }
 
                         // Traiter le publisher si présent
@@ -209,36 +190,39 @@ public class ComicCard extends JPanel {
                                 @SuppressWarnings("unchecked")
                                 Map<String, Object> publisherMap = (Map<String, Object>) comicData.get("publisher");
                                 Publisher publisher = new Publisher();
-                                publisher.setApiDetailUrl((String) publisherMap.getOrDefault("api_detail_url", null));
-                                publisher.setExternalId(publisherMap.get("externalId") != null ? ((Number) publisherMap.get("externalId")).longValue() : null);
                                 publisher.setName((String) publisherMap.getOrDefault("name", null));
                                 addComicRequest.setPublisher(publisher);
                         }
 
-                        // Traiter les autres champs optionnels
+                        // Ajouter les autres champs
                         addComicRequest.setReleaseDate((String) comicData.getOrDefault("releaseDate", null));
                         addComicRequest.setAuthor((String) comicData.getOrDefault("author", null));
 
-                        // **Ajoutez une étape de log pour vérifier le contenu de addComicRequest**
-                        System.out.println("AddComicRequest avant envoi : " + addComicRequest);
-
-                        // Envoyer les données JSON au serveur
+                        // Envoyer la requête JSON au serveur
                         ObjectMapper objectMapper = new ObjectMapper();
                         String jsonBody = objectMapper.writeValueAsString(addComicRequest);
-
-                        // **Ajoutez une étape de log pour vérifier le contenu de jsonBody**
-                        System.out.println("JSON envoyé : " + jsonBody);
-
                         String url = "http://localhost:8080/users/" +
                                 URLEncoder.encode(identifiant, StandardCharsets.UTF_8) + "/comics";
-                        String response = RestHttpClient.sendPostJson(url, jsonBody);
 
-                        JOptionPane.showMessageDialog(this, "Ajouté à la liste : " + status);
+                        try {
+                                String response = RestHttpClient.sendPostJson(url, jsonBody);
+                                Map<String, String> responseMap = objectMapper.readValue(response, Map.class);
+                                JOptionPane.showMessageDialog(this, responseMap.get("message"));
+                        } catch (frontend.net.RestHttpClient.RestHttpClientException e) {
+                                // Gérer les conflits (code 409) ou autres erreurs
+                                if (e.getMessage().contains("409")) {
+                                        JOptionPane.showMessageDialog(this, "Utilisateur déjà présent dans la liste.");
+                                } else {
+                                        JOptionPane.showMessageDialog(this, "Erreur lors de l'ajout : Une erreur est survenue.");
+                                }
+                        }
+
                 } catch (Exception e) {
+                        JOptionPane.showMessageDialog(this, "Erreur inattendue : Une erreur est survenue.");
                         e.printStackTrace();
-                        JOptionPane.showMessageDialog(this, "Erreur lors de l'ajout : " + e.getMessage());
                 }
         }
+
 
         /**
          * Charge l'image de couverture de manière asynchrone.

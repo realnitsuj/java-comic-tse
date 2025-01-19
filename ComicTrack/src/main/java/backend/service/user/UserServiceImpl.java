@@ -1,4 +1,3 @@
-// backend/service/user/UserServiceImpl.java
 package backend.service.user;
 
 import backend.dao.UserComicRepository;
@@ -16,9 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.sql.DataSource;
 import java.util.List;
 
-/**
- * Implémentation du service UserService pour gérer les opérations liées aux utilisateurs.
- */
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
@@ -47,24 +43,11 @@ public class UserServiceImpl implements UserService {
         this.dataSource = dataSource;
     }
 
-    /**
-     * Vérifie si un utilisateur existe dans la base de données.
-     *
-     * @param identifiant L'identifiant de l'utilisateur.
-     * @return true si l'utilisateur existe, false sinon.
-     */
     @Override
     public boolean userExists(String identifiant) {
         return userRepository.existsById(identifiant);
     }
 
-    /**
-     * Ajoute un nouvel utilisateur à la base de données.
-     *
-     * @param identifiant L'identifiant de l'utilisateur.
-     * @param motDePasse  Le mot de passe de l'utilisateur.
-     * @throws IllegalArgumentException si l'utilisateur existe déjà.
-     */
     @Override
     @Transactional
     public void addUser(String identifiant, String motDePasse) {
@@ -72,18 +55,11 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Utilisateur déjà existant.");
         }
         User user = new User();
-        user.setId(identifiant); // L'identifiant est une String
+        user.setId(identifiant);
         user.setPassword(motDePasse);
         userRepository.save(user);
     }
 
-    /**
-     * Valide les informations de connexion d'un utilisateur.
-     *
-     * @param identifiant L'identifiant de l'utilisateur.
-     * @param motDePasse  Le mot de passe fourni.
-     * @return true si les informations sont valides, false sinon.
-     */
     @Override
     public boolean validateUser(String identifiant, String motDePasse) {
         return userRepository.findById(identifiant)
@@ -91,64 +67,65 @@ public class UserServiceImpl implements UserService {
                 .orElse(false);
     }
 
-    /**
-     * Ajoute un comic à une liste spécifique de l'utilisateur.
-     *
-     * @param identifiant L'identifiant de l'utilisateur.
-     * @param comic       L'objet Comic à ajouter (avec externalId défini).
-     * @param status      Le statut de la liste (FAVORITE, TO_BUY, TO_READ, READING, READ).
-     * @throws IllegalArgumentException si l'ID externe du comic est null.
-     * @throws RuntimeException         si l'utilisateur n'existe pas ou si une autre erreur survient lors de l'ajout.
-     */
     @Override
     @Transactional
-    public void addComicToList(String identifiant, Comic comic, ComicStatus status) {
-        // Vérifie que l'ID externe du comic est bien défini
+    public boolean addComicToList(String identifiant, Comic comic, ComicStatus status) {
         if (comic.getExternalId() == null) {
-            throw new IllegalArgumentException("externalId du comic manquant.");
+            throw new IllegalArgumentException("L'ID externe du comic est requis.");
         }
 
-        // Vérifie si le comic existe déjà, sinon le créer
         Comic existingComic = comicService.findComicByExternalId(comic.getExternalId());
         if (existingComic == null) {
-            // Crée ou met à jour le comic dans la base de données
             existingComic = comicService.createOrUpdateComic(comic);
         }
 
-        // Récupère l'utilisateur ou lance une exception si non trouvé
         User user = userRepository.findById(identifiant)
                 .orElseThrow(() -> new RuntimeException("Utilisateur inexistant."));
 
-        // Vérifie si le UserComic existe déjà pour éviter les doublons
-        boolean exists = userComicRepository.existsByUserIdAndComicExternalId(identifiant, existingComic.getExternalId());
-        if (exists) {
-            throw new RuntimeException("Le comic est déjà dans la liste de l'utilisateur.");
+        // Vérifier si le comic est déjà dans cette liste spécifique
+        boolean existsInList = userComicRepository.existsByUserIdAndComicExternalIdAndStatus(
+                identifiant, existingComic.getExternalId(), status);
+
+        if (existsInList) {
+            return false; // Retourne false si le comic est déjà dans la liste
         }
 
-        // Crée une nouvelle instance de UserComic pour représenter la relation
+        // Sinon, on l'ajoute
         UserComic userComic = new UserComic();
-        userComic.setComic(existingComic); // Comic avec externalId
+        userComic.setComic(existingComic);
         userComic.setStatus(status);
-        userComic.setUser(user); // User avec ID String
+        userComic.setUser(user);
 
-        // Ajoute la relation à la liste des comics de l'utilisateur
-        user.getUserComics().add(userComic);
-
-        // Sauvegarde la relation via le repository
         userComicRepository.save(userComic);
+        return true; // Retourne true si le comic est ajouté avec succès
     }
 
-    /**
-     * Récupère tous les comics d'un utilisateur ayant un statut spécifique.
-     *
-     * @param identifiant L'identifiant de l'utilisateur.
-     * @param status      Le statut des comics à récupérer.
-     * @return Une liste de UserComic correspondant au statut spécifié.
-     * @throws RuntimeException si une erreur survient lors de la récupération.
-     */
+
     @Override
     @Transactional(readOnly = true)
     public List<UserComic> getComicsByStatus(String identifiant, ComicStatus status) {
         return userComicRepository.findByUserIdAndStatus(identifiant, status);
+    }
+
+    /**
+     * Supprime un comic d'une liste spécifique pour un utilisateur.
+     *
+     * @param identifiant L'identifiant de l'utilisateur.
+     * @param comicId     L'identifiant externe du comic.
+     * @param status      Le statut de la liste (FAVORITE, TO_BUY, etc.).
+     * @throws RuntimeException si l'utilisateur ou le comic n'existe pas.
+     */
+    @Transactional
+    public void removeComicFromList(String identifiant, Long comicId, ComicStatus status) {
+        // Vérifie si le comic est déjà dans la liste spécifique
+        boolean existsInList = userComicRepository.existsByUserIdAndComicExternalIdAndStatus(
+                identifiant, comicId, status);
+
+        if (!existsInList) {
+            throw new RuntimeException("Le comic n'existe pas dans la liste : " + status);
+        }
+
+        // Supprime le comic de la liste spécifique
+        userComicRepository.deleteByUserIdAndComicExternalIdAndStatus(identifiant, comicId, status);
     }
 }

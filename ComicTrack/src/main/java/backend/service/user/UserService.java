@@ -47,7 +47,7 @@ public interface UserService {
      * @throws IllegalArgumentException si l'ID externe du comic est null.
      * @throws RuntimeException         si l'utilisateur n'existe pas ou si une autre erreur survient lors de l'ajout.
      */
-    void addComicToList(String identifiant, Comic comic, ComicStatus status);
+    boolean addComicToList(String identifiant, Comic comic, ComicStatus status);
 
     /**
      * Récupère tous les comics d'un utilisateur ayant un statut spécifique.
