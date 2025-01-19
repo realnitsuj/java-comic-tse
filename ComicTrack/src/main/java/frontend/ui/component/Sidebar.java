@@ -1,16 +1,32 @@
 package frontend.ui.component;
 
-import com.google.gson.*;
-import frontend.net.RestHttpClient;
-import frontend.ui.Application;
-
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-
-import javax.swing.*;
-import java.awt.*;
 import java.util.Map;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import frontend.net.RestHttpClient;
+import frontend.ui.Application;
 
 public class Sidebar extends JPanel {
 
@@ -20,7 +36,7 @@ public class Sidebar extends JPanel {
 
     public Sidebar(Color background, Font customFont, Application parentApp) {
         this.parentApp = parentApp;
-        String[] categories = {"Favoris", "À acheter", "À lire", "En cours", "Lu", "Poursuivre"};
+        String[] categories = {"Favoris", "À acheter", "À lire", "En cours", "Lu"};
         Font sidebarFont = customFont.deriveFont(16f);  // Police réduite
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -79,17 +95,6 @@ public class Sidebar extends JPanel {
     
     public void updateConnexion() {
     	titleLabel.setText("<html>Bibliothèque de " + parentApp.getIdentifiant() + "</html>");
-    }
-
-    private void afficherListe(String category) {
-        try {
-            String status = convertirCategorieEnStatus(category);
-            String url = "http://localhost:8080/users/" + parentApp.getIdentifiant() + "/comics?status=" + status;
-            String response = RestHttpClient.sendGet(url);
-            parentApp.afficherListe(response);
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Erreur lors de l'affichage : " + e.getMessage());
-        }
     }
 
     private void construireVignetteSimple(String category) {
@@ -159,10 +164,6 @@ public class Sidebar extends JPanel {
             e.printStackTrace(); // LOG POUR DEBUG
         }
     }
-
-
-
-
 
     private String convertirCategorieEnStatus(String category) {
         switch (category) {

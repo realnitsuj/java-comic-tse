@@ -1,8 +1,9 @@
 // backend/dto/AddComicRequest.java
 package backend.dto;
 
-import backend.domain.ComicStatus;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import backend.domain.ComicStatus;
 
 public class AddComicRequest {
     private ComicStatus status;

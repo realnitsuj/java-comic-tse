@@ -1,11 +1,12 @@
 // backend/dao/ComicRepository.java
 package backend.dao;
 
-import backend.domain.Comic;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import backend.domain.Comic;
 
 /**
  * Repository pour l'entité Comic.

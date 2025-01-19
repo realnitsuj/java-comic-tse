@@ -1,5 +1,14 @@
 package backend.service.user;
 
+import java.util.List;
+
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import backend.dao.UserComicRepository;
 import backend.dao.UserRepository;
 import backend.domain.Comic;
@@ -7,13 +16,6 @@ import backend.domain.ComicStatus;
 import backend.domain.User;
 import backend.domain.UserComic;
 import backend.service.comic.ComicService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import javax.sql.DataSource;
-import java.util.List;
 
 @Service
 @Transactional

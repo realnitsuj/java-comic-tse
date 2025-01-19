@@ -1,10 +1,10 @@
 // backend/dto/Image.java
 package backend.dto;
 
+import java.util.Objects;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import java.util.Objects;
 
 /**
  * DTO représentant les différentes URLs des images associées à un comic.
