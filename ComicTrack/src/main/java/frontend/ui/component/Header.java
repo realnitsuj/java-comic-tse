@@ -210,6 +210,8 @@ public class Header extends JPanel {
 					JOptionPane.showMessageDialog(null, "Le champ de recherche est vide !");
 					return null;
 				}
+				
+				parentApplication.showLoading();
 
 				// Encodage de la requête
 				query = URLEncoder.encode(query, StandardCharsets.UTF_8);

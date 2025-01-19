@@ -182,7 +182,7 @@ public class Application extends JFrame implements CommandLineRunner {
     /**
      * Affiche le panneau de chargement (overlay) sur la zone de contenu.
      */
-    private void showLoading() {
+    public void showLoading() {
         if (loadingPanel == null) {
             loadingPanel = new JPanel();
             loadingPanel.setBackground(new Color(0, 0, 0, 150));
