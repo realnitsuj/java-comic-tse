@@ -1,12 +1,13 @@
 // backend/service/comic/ComicServiceImpl.java
 package backend.service.comic;
 
-import backend.dao.ComicRepository;
-import backend.domain.Comic;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import backend.dao.ComicRepository;
+import backend.domain.Comic;
 
 /**
  * Implémentation du service ComicService pour gérer les opérations sur les entités Comic.

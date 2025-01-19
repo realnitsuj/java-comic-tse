@@ -1,11 +1,11 @@
 // backend/service/user/UserService.java
 package backend.service.user;
 
+import java.util.List;
+
 import backend.domain.Comic;
 import backend.domain.ComicStatus;
 import backend.domain.UserComic;
-
-import java.util.List;
 
 /**
  * Interface du service UserService pour gérer les opérations liées aux utilisateurs.

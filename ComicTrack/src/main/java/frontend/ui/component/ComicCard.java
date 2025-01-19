@@ -1,18 +1,12 @@
 // frontend/ui/component/ComicCard.java
 package frontend.ui.component;
 
-import backend.domain.ComicStatus;
-import backend.dto.AddComicRequest;
-import backend.dto.Image;
-import backend.dto.Origin;
-import backend.dto.Publisher;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import frontend.net.RestHttpClient;
-import frontend.ui.Application;
-import frontend.ui.views.ComicDetailsView;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URI;
@@ -21,6 +15,26 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingWorker;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import backend.domain.ComicStatus;
+import backend.dto.AddComicRequest;
+import backend.dto.Image;
+import backend.dto.Publisher;
+import frontend.net.RestHttpClient;
+import frontend.ui.Application;
+import frontend.ui.views.ComicDetailsView;
 
 /**
  * Composant UI représentant une carte de comic.

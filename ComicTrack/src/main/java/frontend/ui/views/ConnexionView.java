@@ -1,15 +1,28 @@
 package frontend.ui.views;
 
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+
 import frontend.net.RestHttpClient;
 import frontend.ui.Application;
 import frontend.ui.component.Header;
-
-import javax.swing.*;
-import java.awt.*;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Fenêtre de Connexion.

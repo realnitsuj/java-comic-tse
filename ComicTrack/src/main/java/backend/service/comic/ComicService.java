@@ -1,9 +1,9 @@
 // backend/service/comic/ComicService.java
 package backend.service.comic;
 
-import backend.domain.Comic;
-
 import java.util.List;
+
+import backend.domain.Comic;
 
 /**
  * Interface du service Comic pour gérer les opérations sur les entités Comic.

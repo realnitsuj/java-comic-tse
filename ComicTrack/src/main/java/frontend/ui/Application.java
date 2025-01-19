@@ -1,30 +1,37 @@
 // frontend/ui/Application.java
 package frontend.ui;
 
-import backend.domain.ComicStatus;
-import backend.dto.AddComicRequest;
-import backend.dto.Image;
-import backend.dto.Origin;
-import backend.dto.Publisher;
-import backend.service.comic.ComicSearcherService;
-import backend.service.user.UserService;
-import com.google.gson.*;
-import frontend.net.RestHttpClient;
-import frontend.ui.component.ComicCard;
-import frontend.ui.component.Header;
-import frontend.ui.component.Sidebar;
-
-import javax.swing.*;
-import javax.swing.border.LineBorder;
-import java.awt.*;
-import java.net.URI;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+import javax.swing.UIManager;
+import javax.swing.border.LineBorder;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -32,6 +39,19 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import backend.service.comic.ComicSearcherService;
+import backend.service.user.UserService;
+import frontend.net.RestHttpClient;
+import frontend.ui.component.ComicCard;
+import frontend.ui.component.Header;
+import frontend.ui.component.Sidebar;
 
 /**
  * Classe principale de l'application Swing avec intégration Spring Boot.

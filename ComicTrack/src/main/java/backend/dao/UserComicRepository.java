@@ -1,11 +1,12 @@
 package backend.dao;
 
-import backend.domain.UserComic;
-import backend.domain.ComicStatus;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import backend.domain.ComicStatus;
+import backend.domain.UserComic;
 
 /**
  * Repository pour l'entité UserComic.

@@ -1,14 +1,16 @@
 package backend.service.comic;
 
-import backend.externalapi.ComicVineApiClient;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
+
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import backend.externalapi.ComicVineApiClient;
 
 @Service
 public class ComicSearcherService {
