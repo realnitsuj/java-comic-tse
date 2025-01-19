@@ -1,4 +1,4 @@
-# Info11 - projet informatique de parcours 🎓
+# Projet informatique de parcours - Groupe 11 🎓
 
 Le but de ce projet est de faire une application Java pour les **fans de comics**, qui souhaitent obtenir des informations sur les comics 📚
 
@@ -10,7 +10,7 @@ Notre produit propose une interface de recherche avancée d’informations sur l
 
 ### Prérequis 📦
 
-Avant de télécharger notre application, vous devez avoir Java installé. Vous pouvez trouvez les instructions adaptées à votre plateforme sur le site officiel de Java : <https://www.java.com/fr/download/>.
+Avant de télécharger notre application, vous devez avoir **Java 21** ou version ultérieure installé. Vous pouvez trouvez les instructions adaptées à votre plateforme sur le site officiel de Java : <https://www.java.com/fr/download/>**.**
 
 ### Téléchargement et exécution ⚡
 
@@ -40,10 +40,10 @@ Notre application utilise :
   :   Framework qui nous permet de faire toute la partie graphique du produit.
 
 - [ComicVine](https://comicvine.gamespot.com/api/) 🕵️
-  :   Pour accéder à toutes les données concernant les comics, via leur API.
+  :   Pour accéder à toutes les données concernant les comics, via leur **API**.
 
 - [Hibernate](https://hibernate.org/) 🐻
-  :   Framework pour manipuler une base données simplement en Java, fait directement le mapping avec MySQL.
+  :   Framework pour manipuler une base données simplement en Java, fait directement le mapping avec **SQLite**.
 
 - [Spring](https://spring.io/) 🌿
   :   Framework qui nous permet de mettre en place un serveur local, ce qui simplifie nettement la communication avec la base de données.
