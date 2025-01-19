@@ -20,14 +20,17 @@ import frontend.net.RestHttpClient;
 import java.util.Map;
 
 /**
- * Barre de navigation en haut de l'interface (header),
- * contenant le logo, la barre de recherche, les boutons (S'inscrire/Se connecter), etc.
+ * Barre de navigation en haut de l'interface (header), contenant le logo, la
+ * barre de recherche, les boutons (S'inscrire/Se connecter), etc.
  */
 public class Header extends JPanel {
 
 	private JTextField recherche;
 	private JComboBox<String> filtres;
 	private Application parentApplication; // <-- On stocke l'instance de l'application
+	private JButton sInscrire = new JButton("S'inscrire");
+	private JButton seConnecter = new JButton("Se connecter");
+	private JButton seDeconnecter = new JButton("Se déconnecter");
 
 	// Couleurs existantes
 	private final Color GREY_BUTTON_COLOR = new Color(80, 80, 80);
@@ -38,27 +41,27 @@ public class Header extends JPanel {
 
 	/**
 	 * Constructeur du Header.
-	 * @param titre Nom de l'application (ex: "ComicTrack")
+	 * 
+	 * @param titre      Nom de l'application (ex: "ComicTrack")
 	 * @param background Couleur de fond (si besoin)
 	 * @param customFont Police personnalisée
 	 */
-	public Header(String titre, Color background, Font customFont) {
+	public Header(String titre, Color background, Font customFont, Application parentApplication) {
+		this.parentApplication = parentApplication;
 		/*
-		 * Police intermédiaire (18 px), équilibrée pour être lisible
-		 * et éviter les coupures.
+		 * Police intermédiaire (18 px), équilibrée pour être lisible et éviter les
+		 * coupures.
 		 */
 		Font mediumFont = customFont.deriveFont(18f);
 
 		// Choix des filtres
-		String[] filtresListe = {"Tout", "Personnages", "Séries", "Auteurs"};
+		String[] filtresListe = { "Tout", "Personnages", "Séries", "Auteurs" };
 
 		// Composants
-		JButton accueil = new JButton(titre);  // "ComicTrack"
+		JButton accueil = new JButton(titre); // "ComicTrack"
 		recherche = new JTextField();
 		filtres = new JComboBox<>(filtresListe);
 		JButton boutonRecherche = new JButton("Rechercher");
-		JButton sInscrire = new JButton("S'inscrire");
-		JButton seConnecter = new JButton("Se connecter");
 
 		// Appliquer la police
 		accueil.setFont(mediumFont);
@@ -67,12 +70,14 @@ public class Header extends JPanel {
 		boutonRecherche.setFont(mediumFont);
 		sInscrire.setFont(mediumFont);
 		seConnecter.setFont(mediumFont);
+		seDeconnecter.setFont(mediumFont);
 
 		// Styles des boutons
 		styleGreyButton(accueil);
 		styleGreyButton(boutonRecherche);
 		styleGreyButton(sInscrire);
 		stylePurpleButton(seConnecter);
+		stylePurpleButton(seDeconnecter);
 
 		// ActionListener pour ramener à la page d'accueil
 		accueil.addActionListener(e -> {
@@ -84,11 +89,13 @@ public class Header extends JPanel {
 
 		// Action sur le bouton "Rechercher"
 		boutonRecherche.addActionListener(e -> effectuerRecherche());
-		// Permet aussi de lancer la recherche si on appuie sur Entrée dans la barre de recherche
+		// Permet aussi de lancer la recherche si on appuie sur Entrée dans la barre de
+		// recherche
 		recherche.addActionListener(e -> effectuerRecherche());
 
 		// Bouton "Se connecter" => Ouvre la fenêtre de Connexion
-		// ----> IMPORTANT : on passe parentApplication pour le constructeur ConnexionView
+		// ----> IMPORTANT : on passe parentApplication pour le constructeur
+		// ConnexionView
 		seConnecter.addActionListener(e -> {
 			SwingUtilities.invokeLater(() -> new ConnexionView(parentApplication));
 		});
@@ -112,14 +119,13 @@ public class Header extends JPanel {
 		setPreferredSize(new Dimension(0, 65));
 
 		/*
-		 * On fixe les tailles pour empêcher l'étirement :
-		 * - Barre de recherche très large (500 px).
-		 * - ComboBox collée (aucun espace).
-		 * - Les autres composants conservent une largeur adaptée à leur texte.
+		 * On fixe les tailles pour empêcher l'étirement : - Barre de recherche très
+		 * large (500 px). - ComboBox collée (aucun espace). - Les autres composants
+		 * conservent une largeur adaptée à leur texte.
 		 */
-		Dimension searchDim = new Dimension(500, 30);  // Barre de recherche élargie
-		Dimension comboDim = new Dimension(130, 30);   // ComboBox (assez large pour "Personnages")
-		Dimension btnDim = new Dimension(120, 30);     // Pour les boutons
+		Dimension searchDim = new Dimension(500, 30); // Barre de recherche élargie
+		Dimension comboDim = new Dimension(130, 30); // ComboBox (assez large pour "Personnages")
+		Dimension btnDim = new Dimension(120, 30); // Pour les boutons
 		Dimension accueilDim = new Dimension(140, 30); // "ComicTrack"
 
 		// ComicTrack
@@ -143,6 +149,8 @@ public class Header extends JPanel {
 		sInscrire.setMaximumSize(btnDim);
 		seConnecter.setPreferredSize(btnDim);
 		seConnecter.setMaximumSize(btnDim);
+		seDeconnecter.setPreferredSize(btnDim);
+		seDeconnecter.setMaximumSize(btnDim);
 
 		// PanelDroite pour aligner tout à droite
 		JPanel panelDroite = new JPanel();
@@ -150,8 +158,8 @@ public class Header extends JPanel {
 		panelDroite.setOpaque(false);
 
 		/*
-		 * On colle directement la ComboBox (filtres) à la barre de recherche.
-		 * Il n'y a aucun strut entre les deux => 0 espace.
+		 * On colle directement la ComboBox (filtres) à la barre de recherche. Il n'y a
+		 * aucun strut entre les deux => 0 espace.
 		 */
 		panelDroite.add(recherche);
 		panelDroite.add(filtres);
@@ -165,6 +173,9 @@ public class Header extends JPanel {
 		panelDroite.add(sInscrire);
 		panelDroite.add(Box.createHorizontalStrut(8));
 		panelDroite.add(seConnecter);
+		panelDroite.add(seDeconnecter);
+		
+		updateConnexion();
 
 		// Placer ComicTrack à gauche
 		add(accueil);
@@ -174,14 +185,19 @@ public class Header extends JPanel {
 	}
 
 	/**
-	 * Permet à l'Application de passer son instance à ce Header.
+	 * Met à jour l'entête en fonction de la connexion
 	 */
-	public void setParentApp(Application application) {
-		this.parentApplication = application;
+	public void updateConnexion() {
+		boolean connected = parentApplication.isConnected();
+
+		sInscrire.setVisible(!connected);
+		seConnecter.setVisible(!connected);
+		seDeconnecter.setVisible(connected);
 	}
 
 	/**
-	 * Effectue la recherche en fonction de la barre de recherche et du filtre choisi.
+	 * Effectue la recherche en fonction de la barre de recherche et du filtre
+	 * choisi.
 	 */
 	private void effectuerRecherche() {
 		new SwingWorker<Void, Void>() {
@@ -238,16 +254,16 @@ public class Header extends JPanel {
 	 */
 	private String convertTypeToEndpoint(String type) {
 		switch (type) {
-			case "Tout":
-				return "all";
-			case "Personnages":
-				return "character";
-			case "Séries":
-				return "title";
-			case "Auteurs":
-				return "author";
-			default:
-				throw new IllegalArgumentException("Type de recherche invalide : " + type);
+		case "Tout":
+			return "all";
+		case "Personnages":
+			return "character";
+		case "Séries":
+			return "title";
+		case "Auteurs":
+			return "author";
+		default:
+			throw new IllegalArgumentException("Type de recherche invalide : " + type);
 		}
 	}
 
@@ -320,8 +336,8 @@ public class Header extends JPanel {
 	}
 
 	/**
-	 * Classe AuthListener gérant les actions sur les boutons
-	 * (connexion, inscription, annuler, etc.).
+	 * Classe AuthListener gérant les actions sur les boutons (connexion,
+	 * inscription, annuler, etc.).
 	 */
 	public static class AuthListener {
 
@@ -336,7 +352,9 @@ public class Header extends JPanel {
 		}
 
 		/**
-		 * Bouton "S'inscrire": ferme la fenêtre de Connexion et ouvre la fenêtre d'Inscription.
+		 * Bouton "S'inscrire": ferme la fenêtre de Connexion et ouvre la fenêtre
+		 * d'Inscription.
+		 * 
 		 * @param e       ActionEvent
 		 * @param mainApp L'instance de l'application principale
 		 */
@@ -350,7 +368,9 @@ public class Header extends JPanel {
 		}
 
 		/**
-		 * Bouton "Se connecter": ferme la fenêtre d'Inscription et ouvre la fenêtre de Connexion.
+		 * Bouton "Se connecter": ferme la fenêtre d'Inscription et ouvre la fenêtre de
+		 * Connexion.
+		 * 
 		 * @param e       ActionEvent
 		 * @param mainApp L'instance de l'application principale
 		 */
@@ -364,13 +384,11 @@ public class Header extends JPanel {
 		}
 
 		/**
-		 * Bouton "Valider" dans la fenêtre de Connexion.
-		 * Effectue une requête POST vers /login
+		 * Bouton "Valider" dans la fenêtre de Connexion. Effectue une requête POST vers
+		 * /login
 		 */
-		public static void clicValiderConnexion(JTextField txtIdentifiant,
-												JPasswordField txtMotDePasse,
-												Application mainApp,
-												JLabel lblMessage) {
+		public static void clicValiderConnexion(JTextField txtIdentifiant, JPasswordField txtMotDePasse,
+				Application mainApp, JLabel lblMessage) {
 			String identifiant = txtIdentifiant.getText().trim();
 			String motDePasse = new String(txtMotDePasse.getPassword()).trim();
 
@@ -394,7 +412,8 @@ public class Header extends JPanel {
 				JsonObject jsonResponse = JsonParser.parseString(response).getAsJsonObject();
 
 				// Analyse de la réponse
-				String message = jsonResponse.has("message") ? jsonResponse.get("message").getAsString() : "Connexion réussie";
+				String message = jsonResponse.has("message") ? jsonResponse.get("message").getAsString()
+						: "Connexion réussie";
 				String status = jsonResponse.has("status") ? jsonResponse.get("status").getAsString() : "OK";
 
 				if ("OK".equalsIgnoreCase(status)) {
@@ -414,13 +433,11 @@ public class Header extends JPanel {
 		}
 
 		/**
-		 * Bouton "Valider" dans la fenêtre d'Inscription.
-		 * Effectue une requête POST vers /register
+		 * Bouton "Valider" dans la fenêtre d'Inscription. Effectue une requête POST
+		 * vers /register
 		 */
-		public static void clicValiderInscription(JTextField txtIdentifiant,
-												  JPasswordField txtMotDePasse,
-												  Application mainApp,
-												  JLabel lblMessage) {
+		public static void clicValiderInscription(JTextField txtIdentifiant, JPasswordField txtMotDePasse,
+				Application mainApp, JLabel lblMessage) {
 			String identifiant = txtIdentifiant.getText().trim();
 			String motDePasse = new String(txtMotDePasse.getPassword()).trim();
 
@@ -444,7 +461,8 @@ public class Header extends JPanel {
 				JsonObject jsonResponse = JsonParser.parseString(response).getAsJsonObject();
 
 				// Analyse de la réponse
-				String message = jsonResponse.has("message") ? jsonResponse.get("message").getAsString() : "Inscription réussie";
+				String message = jsonResponse.has("message") ? jsonResponse.get("message").getAsString()
+						: "Inscription réussie";
 				String status = jsonResponse.has("status") ? jsonResponse.get("status").getAsString() : "OK";
 
 				if ("OK".equalsIgnoreCase(status)) {

@@ -86,7 +86,7 @@ public class Application extends JFrame implements CommandLineRunner {
         this.userService = userService;
 
         // Initialisation des composants
-        header = new Header(nom, primary, customFont);
+        header = new Header(nom, primary, customFont, this);
         sidebar = new Sidebar(primary, customFont, this);
 
         // Configuration de la JFrame (sans la rendre visible ici)
@@ -124,9 +124,6 @@ public class Application extends JFrame implements CommandLineRunner {
         add(header, BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
-
-        // On passe l'instance d'Application au Header
-        header.setParentApp(this);
 
         // Configuration finale de la fenêtre (sans la rendre visible ici)
         pack();
@@ -408,6 +405,7 @@ public class Application extends JFrame implements CommandLineRunner {
     public void setConnected(boolean isConnected) {
         this.connected = isConnected;
         sidebar.setVisible(isConnected);
+        header.updateConnexion();
 
         // Mise à jour immédiate de toutes les "ComicCard"
         for (ComicCard card : allComics) {
