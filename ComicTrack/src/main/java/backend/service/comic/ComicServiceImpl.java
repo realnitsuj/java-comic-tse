@@ -3,8 +3,14 @@ package backend.service.comic;
 
 import backend.dao.ComicRepository;
 import backend.domain.Comic;
+
+
 import org.springframework.stereotype.Service;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -81,6 +87,7 @@ public class ComicServiceImpl implements ComicService {
         comicRepository.deleteById(externalId);
     }
     
+    // Modification pour salma pour poursuivre 
     @Override
     public List<Comic> getNextTitlesInSeries(Long comicExternalId) {
         Comic comic = findComicByExternalId(comicExternalId);
@@ -88,10 +95,28 @@ public class ComicServiceImpl implements ComicService {
             throw new IllegalArgumentException("Comic introuvable.");
         }
 
-        // Placeholder : Récupérer les titres suivants de la série.
-        // Remplace "fetchNextTitlesFromSeries" par la logique adaptée
-        String seriesId = comic.getSeries(); // Si ce champ n'existe pas, il faut l'ajouter.
-        return fetchNextTitlesFromSeries(seriesId); // Implémenter cette méthode dans le service ou ailleurs.
+        // Récupérer le seriesId du comic
+        String seriesId = comic.getSeriesId(); // Si ce champ n'existe pas, il faut l'ajouter.
+        if (seriesId == null) {
+            throw new IllegalArgumentException("Ce comic n'est pas associé à une série.");
+        }
+
+        JsonArray comicsArray = ComicVineApiClient.fetchNextTitlesFromSeries(seriesId);
+        List<Comic> nextTitles = new ArrayList<>();
+
+        for (var element : comicsArray) {
+            JsonObject comicJson = element.getAsJsonObject();
+            Comic nextComic = new Comic();
+            nextComic.setExternalId(comicJson.get("id").getAsLong());
+            nextComic.setTitle(comicJson.get("name").getAsString());
+            nextComic.setDescription(comicJson.get("description").getAsString());
+            nextComic.setReleaseDate(comicJson.get("cover_date").getAsString());
+            nextComic.setCoverImage(comicJson.get("image").getAsJsonObject().get("medium_url").getAsString());
+            nextTitles.add(nextComic);
+        }
+
+        return nextTitles;
     }
+
 
 }
