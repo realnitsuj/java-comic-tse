@@ -40,4 +40,17 @@ public interface ComicService {
      * @param externalId L'identifiant externe unique du comic à supprimer.
      */
     void deleteComicByExternalId(Long externalId);
+
+
+    // Modification salma pour poursuivre
+    public List<Comic> getNextTitlesInSeries(Long comicExternalId) {
+        // Exemple de logique pour récupérer les titres suivants
+        Comic comic = findComicByExternalId(comicExternalId);
+        if (comic == null) {
+            throw new IllegalArgumentException("Comic introuvable.");
+        }
+        // Appeler l'API ou chercher en local les titres suivants
+        return fetchNextTitlesFromSeries(comic.getSeriesId());
+    }
 }
+

@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.awt.List;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -117,4 +118,18 @@ public class UserController {
         response.put("error", message);
         return response;
     }
+
+    // Modification Pour Salma pour poursuivre 
+
+    @GetMapping("/{identifiant}/continue")
+    public ResponseEntity<?> getNextTitles(@PathVariable String identifiant) {
+        try {
+            List<Comic> nextTitles = userService.getNextTitlesForUser(identifiant);
+            return ResponseEntity.ok(nextTitles);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(Map.of("message", "Erreur : " + e.getMessage()));
+        }
+    }
+
 }
