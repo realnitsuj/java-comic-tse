@@ -105,6 +105,13 @@ public class Header extends JPanel {
 		sInscrire.addActionListener(e -> {
 			SwingUtilities.invokeLater(() -> new InscriptionView(parentApplication));
 		});
+		
+		seDeconnecter.addActionListener(e -> {
+			parentApplication.setIdentifiant(null);
+	        parentApplication.setConnected(false);
+	        parentApplication.afficherComics(new ArrayList<>());
+	        updateConnexion();
+		});
 
 		// Layout en X
 		setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
@@ -189,7 +196,7 @@ public class Header extends JPanel {
 	 */
 	public void updateConnexion() {
 		boolean connected = parentApplication.isConnected();
-
+		
 		sInscrire.setVisible(!connected);
 		seConnecter.setVisible(!connected);
 		seDeconnecter.setVisible(connected);

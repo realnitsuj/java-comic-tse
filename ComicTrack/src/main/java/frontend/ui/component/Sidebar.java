@@ -16,6 +16,7 @@ public class Sidebar extends JPanel {
 
     private final Color TEXT_COLOR = Color.WHITE;
     private Application parentApp;
+    private JLabel titleLabel = new JLabel("Bibliothèque");
 
     public Sidebar(Color background, Font customFont, Application parentApp) {
         this.parentApp = parentApp;
@@ -28,7 +29,7 @@ public class Sidebar extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         // Titre "Bibliothèque" avec image
-        JLabel titleLabel = new JLabel("Bibliothèque");
+        
         ImageIcon dbIcon = new ImageIcon(getClass().getResource("/img/database-icon.png"));  // Charger l'image
         if (dbIcon != null) {
             dbIcon = resizeIcon(dbIcon, 24, 24);  // Redimensionner l'icône
@@ -74,6 +75,10 @@ public class Sidebar extends JPanel {
             add(categoryButton);
             add(Box.createVerticalStrut(10));
         }
+    }
+    
+    public void updateConnexion() {
+    	titleLabel.setText("<html>Bibliothèque de " + parentApp.getIdentifiant() + "</html>");
     }
 
     private void afficherListe(String category) {

@@ -406,6 +406,7 @@ public class Application extends JFrame implements CommandLineRunner {
         this.connected = isConnected;
         sidebar.setVisible(isConnected);
         header.updateConnexion();
+        sidebar.updateConnexion();
 
         // Mise à jour immédiate de toutes les "ComicCard"
         for (ComicCard card : allComics) {
