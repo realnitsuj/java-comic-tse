@@ -14,7 +14,11 @@ Avant de télécharger notre application, vous devez avoir **Java 21** ou versio
 
 ### Téléchargement et exécution ⚡
 
+<!--
 Vous pouvez trouver la dernière version de notre application dans l'onglet `Releases` de GitLab, accessible [ici](https://devops.telecomste.fr/prinfo/2024-25/info11/-/releases). Veuillez à bien sélectionner le fichier nommé `*.jar`.
+-->
+
+Notre application est disponible sous forme de fichier `*.jar`.
 
 Si Java est correctement installé, exécuter le fichier devrait lancé l'application.
 
@@ -24,10 +28,14 @@ Si ce n'est pas le cas, en ligne de commande :
 java -jar /path/to/app.jar
 ```
 
+<!--
+
 ## Documents associés 📝
 
 Les rapports envoyés tout au long du projet à l'expert Java, au Coach Scrum et au Product Owner sont disponibles dans l'onglet `Releases`, sous forme d'archive éponyme.  
 L'indice d'éco-responsabilité du produit est également disponible dans cet onglet, sous forme d'un PDF.
+
+-->
 
 ## Technologies utilisées 🧰
 
