@@ -124,7 +124,7 @@ public class UserController {
     @GetMapping("/{identifiant}/continue")
     public ResponseEntity<?> getNextTitles(@PathVariable String identifiant) {
         try {
-            List<Comic> nextTitles = userService.getNextTitlesForUser(identifiant);
+            java.util.List<Comic> nextTitles = userService.getNextTitlesForUser(identifiant);
             return ResponseEntity.ok(nextTitles);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

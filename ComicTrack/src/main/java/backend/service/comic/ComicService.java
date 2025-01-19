@@ -42,15 +42,12 @@ public interface ComicService {
     void deleteComicByExternalId(Long externalId);
 
 
-    // Modification salma pour poursuivre
-    public List<Comic> getNextTitlesInSeries(Long comicExternalId) {
-        // Exemple de logique pour récupérer les titres suivants
-        Comic comic = findComicByExternalId(comicExternalId);
-        if (comic == null) {
-            throw new IllegalArgumentException("Comic introuvable.");
-        }
-        // Appeler l'API ou chercher en local les titres suivants
-        return fetchNextTitlesFromSeries(comic.getSeriesId());
-    }
+    /**
+     * Récupère les titres suivants dans une série, à partir d'un comic donné.
+     *
+     * @param comicExternalId L'ID externe du comic de départ.
+     * @return Une liste des comics suivants dans la série.
+     */
+    List<Comic> getNextTitlesInSeries(Long comicExternalId);
 }
 

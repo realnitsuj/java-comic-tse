@@ -80,4 +80,18 @@ public class ComicServiceImpl implements ComicService {
         }
         comicRepository.deleteById(externalId);
     }
+    
+    @Override
+    public List<Comic> getNextTitlesInSeries(Long comicExternalId) {
+        Comic comic = findComicByExternalId(comicExternalId);
+        if (comic == null) {
+            throw new IllegalArgumentException("Comic introuvable.");
+        }
+
+        // Placeholder : Récupérer les titres suivants de la série.
+        // Remplace "fetchNextTitlesFromSeries" par la logique adaptée
+        String seriesId = comic.getSeries(); // Si ce champ n'existe pas, il faut l'ajouter.
+        return fetchNextTitlesFromSeries(seriesId); // Implémenter cette méthode dans le service ou ailleurs.
+    }
+
 }

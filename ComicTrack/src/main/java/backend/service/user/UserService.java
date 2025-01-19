@@ -58,4 +58,6 @@ public interface UserService {
      * @throws RuntimeException si une erreur survient lors de la récupération.
      */
     List<UserComic> getComicsByStatus(String identifiant, ComicStatus status);
+
+	List<Comic> getNextTitlesForUser(String userId);
 }

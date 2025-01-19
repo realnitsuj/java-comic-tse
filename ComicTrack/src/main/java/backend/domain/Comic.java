@@ -28,6 +28,9 @@ public class Comic {
     private LocalDate releaseDate; // Utilisation de LocalDate pour la date de publication
 
     private String publisher;
+    
+    private String series;
+    private int episodeNumber;
 
     // Formatteur pour la date de publication
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -119,6 +122,22 @@ public class Comic {
     public void setPublisher(String publisher) {
         this.publisher = publisher;
     }
+    
+    public String getSeries() {
+    	return series;
+    }
+    
+    public void setSeries(String series) {
+    	this.series = series;
+    }
+    
+    public int getEpisode() {
+    	return episodeNumber;
+    }
+    
+    public void setEpisode(int episode) {
+    	this.episodeNumber = episode;
+    }
 
     // Optionnel : toString, equals, hashCode
 
@@ -132,6 +151,8 @@ public class Comic {
                 ", author='" + author + '\'' +
                 ", releaseDate=" + releaseDate +
                 ", publisher='" + publisher + '\'' +
+                ", series='" + series + '\'' +
+                ", episodeNumber='" + episodeNumber + '\'' +
                 '}';
     }
 

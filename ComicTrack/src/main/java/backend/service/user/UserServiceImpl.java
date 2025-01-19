@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -128,4 +130,15 @@ public class UserServiceImpl implements UserService {
         // Supprime le comic de la liste spécifique
         userComicRepository.deleteByUserIdAndComicExternalIdAndStatus(identifiant, comicId, status);
     }
+    
+    @Override
+    public List<Comic> getNextTitlesForUser(String userId) {
+        List<UserComic> readComics = getComicsByStatus(userId, ComicStatus.READ);
+        List<Comic> nextTitles = new ArrayList<>();
+        for (UserComic userComic : readComics) {
+            nextTitles.addAll(comicService.getNextTitlesInSeries(userComic.getComic().getExternalId()));
+        }
+        return nextTitles;
+    }
+
 }
